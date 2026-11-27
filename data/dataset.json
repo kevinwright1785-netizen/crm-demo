@@ -1158,8 +1158,8 @@
     {
       "id": "dash-funded",
       "type": "opps",
-      "title": "Funded this year",
-      "description": "Opportunities funded this year, by owner, against the annual goal",
+      "title": "Funded YTD",
+      "description": "Opportunities funded YTD, by owner, against the annual goal",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-15",
@@ -1167,7 +1167,7 @@
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Funded this year",
+        "title": "Funded YTD",
         "gr": [
           "owner"
         ],
@@ -1231,8 +1231,8 @@
     {
       "id": "dash-win",
       "type": "opps",
-      "title": "Win rate this year",
-      "description": "Opportunities closed this year, won and lost",
+      "title": "Win rate YTD",
+      "description": "Opportunities closed YTD, won and lost",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-14",
@@ -1240,7 +1240,7 @@
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Win rate this year",
+        "title": "Win rate YTD",
         "gr": [
           "status"
         ],
@@ -1309,7 +1309,7 @@
       "id": "dash-cov",
       "type": "opps",
       "title": "Coverage",
-      "description": "Open pipeline against the goal still to fund this year",
+      "description": "Open pipeline against the annual goal still to fund",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-14",
@@ -1372,8 +1372,8 @@
     {
       "id": "dash-pace",
       "type": "opps",
-      "title": "Funded this year against pace",
-      "description": "Facility size funded in each month this year, against the annual goal",
+      "title": "Funded YTD against pace",
+      "description": "Facility size funded in each month YTD, against the annual goal",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-13",
@@ -1381,7 +1381,7 @@
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Funded this year against pace",
+        "title": "Funded YTD against pace",
         "gr": [
           "fmonth"
         ],
@@ -1446,7 +1446,7 @@
       "id": "dash-attain",
       "type": "opps",
       "title": "Goal attainment, by BDO",
-      "description": "Funded this year by each BDO, against their annual goal",
+      "description": "Funded YTD by each BDO, against their annual goal",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-13",
@@ -1519,7 +1519,7 @@
       "id": "dash-snap",
       "type": "hist",
       "title": "Open pipeline at month end, by stage",
-      "description": "Opportunities open at each month end this year, and today, by stage, at today's facility size",
+      "description": "Opportunities open at each month end YTD, and today, by stage, at today's facility size",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-12",
@@ -1575,7 +1575,7 @@
       "id": "dash-funnel",
       "type": "hist",
       "title": "Stage conversion",
-      "description": "Opportunities created this year, by each stage they reached",
+      "description": "Opportunities created YTD, by each stage they reached",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-11",
@@ -1646,8 +1646,8 @@
     {
       "id": "dash-moves",
       "type": "fch",
-      "title": "Expected close dates moved this year",
-      "description": "Close-date changes this year, by opportunity, with the days each moved later",
+      "title": "Expected close dates moved YTD",
+      "description": "Close-date changes YTD, by opportunity, with the days each moved later",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-09",
@@ -1655,7 +1655,7 @@
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Expected close dates moved this year",
+        "title": "Expected close dates moved YTD",
         "gr": [
           "rec"
         ],

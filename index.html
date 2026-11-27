@@ -2848,6 +2848,17 @@ body.rp-dragging .rp-figb:hover .rp-fig-l{color:var(--ink-3)}
 .dd-scrim.ds-sheet{display:block;padding:0}
 .dd-pop.ds-panel{border-radius:0;max-width:none;max-height:none;padding:0}
 .ds-handle{touch-action:none}
+/* D528: on the grid, a card's body takes its natural height (228px, 320px for pace and goal bars, auto for the close
+   dates table) as its flex basis and grows to fill a card stretched to a taller row partner. The basis, never the
+   drawing, sets the card's own height, so a grown card shrinks back when its partner does. Plot displays fill the
+   growth (bars by their track, the pace line and donut redrawn at the body's size, funnel rows by --fn-x); row lists
+   stay at the top with the slack below (R4); a Table display fills, then scrolls (O40). The Edit card preview
+   (.ds-prev) is off the grid and keeps the fixed height. */
+.ds-grid > .panel > .panel-body{display:flex;flex-direction:column}
+.ds-grid .ds-body{height:auto;flex:1 0 228px;min-height:0}
+.ds-grid .ds-body.tall{flex-basis:320px}
+.ds-grid .ds-body.auto{flex:0 0 auto}
+.ds-grid .ds-fnrow{height:calc(28px + var(--fn-x, 0px))}
 .ds-tile.dragging{cursor:grabbing}
 /* the star: filled while a favorite, outlined when not (O2) */
 .ds-star svg{fill:currentColor}
@@ -4125,8 +4136,8 @@ const DATASET = {
     {
       "id": "dash-funded",
       "type": "opps",
-      "title": "Funded this year",
-      "description": "Opportunities funded this year, by owner, against the annual goal",
+      "title": "Funded YTD",
+      "description": "Opportunities funded YTD, by owner, against the annual goal",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-15",
@@ -4134,7 +4145,7 @@ const DATASET = {
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Funded this year",
+        "title": "Funded YTD",
         "gr": [
           "owner"
         ],
@@ -4198,8 +4209,8 @@ const DATASET = {
     {
       "id": "dash-win",
       "type": "opps",
-      "title": "Win rate this year",
-      "description": "Opportunities closed this year, won and lost",
+      "title": "Win rate YTD",
+      "description": "Opportunities closed YTD, won and lost",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-14",
@@ -4207,7 +4218,7 @@ const DATASET = {
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Win rate this year",
+        "title": "Win rate YTD",
         "gr": [
           "status"
         ],
@@ -4276,7 +4287,7 @@ const DATASET = {
       "id": "dash-cov",
       "type": "opps",
       "title": "Coverage",
-      "description": "Open pipeline against the goal still to fund this year",
+      "description": "Open pipeline against the annual goal still to fund",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-14",
@@ -4339,8 +4350,8 @@ const DATASET = {
     {
       "id": "dash-pace",
       "type": "opps",
-      "title": "Funded this year against pace",
-      "description": "Facility size funded in each month this year, against the annual goal",
+      "title": "Funded YTD against pace",
+      "description": "Facility size funded in each month YTD, against the annual goal",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-13",
@@ -4348,7 +4359,7 @@ const DATASET = {
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Funded this year against pace",
+        "title": "Funded YTD against pace",
         "gr": [
           "fmonth"
         ],
@@ -4413,7 +4424,7 @@ const DATASET = {
       "id": "dash-attain",
       "type": "opps",
       "title": "Goal attainment, by BDO",
-      "description": "Funded this year by each BDO, against their annual goal",
+      "description": "Funded YTD by each BDO, against their annual goal",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-13",
@@ -4486,7 +4497,7 @@ const DATASET = {
       "id": "dash-snap",
       "type": "hist",
       "title": "Open pipeline at month end, by stage",
-      "description": "Opportunities open at each month end this year, and today, by stage, at today's facility size",
+      "description": "Opportunities open at each month end YTD, and today, by stage, at today's facility size",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-12",
@@ -4542,7 +4553,7 @@ const DATASET = {
       "id": "dash-funnel",
       "type": "hist",
       "title": "Stage conversion",
-      "description": "Opportunities created this year, by each stage they reached",
+      "description": "Opportunities created YTD, by each stage they reached",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-11",
@@ -4613,8 +4624,8 @@ const DATASET = {
     {
       "id": "dash-moves",
       "type": "fch",
-      "title": "Expected close dates moved this year",
-      "description": "Close-date changes this year, by opportunity, with the days each moved later",
+      "title": "Expected close dates moved YTD",
+      "description": "Close-date changes YTD, by opportunity, with the days each moved later",
       "scope": "Certified",
       "ownerId": "usr_admin",
       "lastRun": "2026-08-09",
@@ -4622,7 +4633,7 @@ const DATASET = {
       "favorite": false,
       "lastOpened": null,
       "definition": {
-        "title": "Expected close dates moved this year",
+        "title": "Expected close dates moved YTD",
         "gr": [
           "rec"
         ],
@@ -186885,10 +186896,10 @@ const DS_COPY = {
   'dash-cov':{fixed:'Coverage', why:'This figure is a ratio, so it has one display and one measure.'},
   'dash-pace':{scope:{pace:'Cumulative facility size funded, against a straight line to the annual goal', vbar:'Facility size funded in each month', table:'Funded in each month'},
     fixed:'Facility size', why:'Goals are set in dollars, so this card measures facility size.'},
-  'dash-attain':{scope:{bullet:'Bar: funded this year. Tick: pace today', hbar:'Facility size funded this year', table:'Funded this year'},
+  'dash-attain':{scope:{bullet:'Bar: funded YTD. Tick: pace today', hbar:'Facility size funded YTD', table:'Funded YTD'},
     fixed:'Facility size', why:'Goals are set in dollars, so this card measures facility size.'},
   'dash-snap':{scope:{_count:'Opportunities open on each date', _size:'Facility size open on each date'}},
-  'dash-funnel':{scope:{_all:'Created this year, furthest stage reached'}},
+  'dash-funnel':{scope:{_all:'Created YTD, furthest stage reached'}},
   'dash-moves':{fixed:'Facility size', why:'This card lists opportunities, so it has one display.'},
 };
 const DS = {cards:[], layout:[], data:{}, tbl:{}, editing:false, snap:null, undo:[], edit:null, add:false, fav:true, focus:null};
@@ -186963,8 +186974,8 @@ const DS_DRAW = {
   /* O12 to O14: funded facility size accumulated by month from Jan 1 to today, against a dashed straight line from $0 on
      Jan 1 to the goal on Dec 31 (the pace, rpGoal); a vertical line at today. Drawn at the card's real width, never
      scaled, so its text stays 11px and 12px at every size; four gridlines at $100M steps. */
-  pace(c, g, px){
-    const G = dsGoal(c), W = Math.round(px), H = 320, T = 24, Bo = 28, wide = W>=560, mN = g.length;
+  pace(c, g, px, ph){
+    const G = dsGoal(c), W = Math.round(px), H = Math.max(320, Math.round(ph||0)), T = 24, Bo = 28, wide = W>=560, mN = g.length;
     const x = f=>W*f, y = v=>T+(H-T-Bo)*(1-v/G.goal), fx = m=>m===mN ? G.share : m/12;
     let run = 0; const cum = g.map((p,i)=>{ run += p.v; return {m:i+1, v:run, n:p.n, add:p.v}; });
     const pts = [[x(0), y(0)]].concat(cum.map(p=>[x(fx(p.m)), y(p.v)])), path = pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
@@ -187068,11 +187079,16 @@ function dsDrawGrid(){ const g = document.getElementById('ds-grid');
   g.innerHTML = dsGridInner(); dsRedrawWide(); dsFocus(); }
 function dsDrawCard(id){ const el = dsView().querySelector('.panel[data-dscard="'+id+'"]'), l = dsLay(id); if(!el || !l) return dsDrawGrid();
   el.outerHTML = dsCardHtml(l); dsRedrawWide(); dsFocus(); }
-/* the displays laid out by width (pace, vertical and stacked bars) drawn again at their card's measured width */
+/* the displays laid out by width (pace, vertical and stacked bars) drawn again at their card's measured width; the pace
+   line at its measured height too, and the donut and funnel sized to it (D528) */
 function dsRedrawWide(){
   dsView().querySelectorAll('.panel.ds-tile').forEach(el=>{ const c = dsCard(el.dataset.dscard), body = el.querySelector('.ds-body');
-    if(!c || DS.tbl[c.id] || !body || !/^(pace|vbar|stack)$/.test(c.disp)) return;
-    const w = body.clientWidth; if(w && w!==+body.dataset.px){ body.dataset.px = w; body.innerHTML = DS_DRAW[c.disp](c, dsSeries(c), w); } });
+    if(!c || DS.tbl[c.id] || !body) return;
+    if(c.disp==='donut') return dsGrowDonut(body);
+    if(c.disp==='funnel') return dsGrowFunnel(body);
+    if(!/^(pace|vbar|stack)$/.test(c.disp)) return;
+    const w = body.clientWidth, key = c.disp==='pace' ? w+'x'+body.clientHeight : String(w);
+    if(w && key!==body.dataset.px){ body.dataset.px = key; body.innerHTML = DS_DRAW[c.disp](c, dsSeries(c), w, body.clientHeight); } });
   dsView().querySelectorAll('.ds-body .ds-tbl').forEach(fadeEdges);   // O40: a table taller than its card scrolls, with the scroll-edge fade
   dsFitLabels(dsView());
 }
@@ -187085,6 +187101,28 @@ function dsFitLabels(root){
     const over = [...ch.querySelectorAll('.ds-vval')].some(v=>{ const bar = v.parentElement.querySelector('.ds-vbar, .ds-stkseg') || v.parentElement;
       const rg = document.createRange(); rg.selectNodeContents(v); return rg.getBoundingClientRect().width > bar.getBoundingClientRect().width + 0.5; });
     ch.classList.toggle('ds-nolab', over); });
+}
+/* D528: a donut on a card taller than its natural height grows by the extra height, limited by the width its legend
+   needs (swatch, gap and its longest name or value); never under its natural 148px. The viewBox stays 140, so the
+   total and its label are set smaller in user units by the same factor and read at their natural size. */
+const DS_DN = 148;
+function dsGrowDonut(body){
+  const dn = body.querySelector('.ds-dn'), svg = dn && dn.querySelector('svg'); if(!svg) return;
+  const wid = el=>{ const rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect().width; };
+  const need = Math.max(0, ...[...dn.querySelectorAll('.ds-dnname, .ds-dnval')].map(wid)) + 20;   // 12px swatch, --s2 gap
+  const extra = Math.max(0, body.clientHeight - parseFloat(getComputedStyle(body).flexBasis));
+  const d = Math.floor(Math.max(DS_DN, Math.min(DS_DN + extra, dn.clientWidth - parseFloat(getComputedStyle(dn).columnGap) - need)));
+  const k = DS_DN/d, tot = svg.querySelector('.dn-tot'), lab = svg.querySelector('.dn-totl'), grow = d>DS_DN;
+  svg.style.width = svg.style.height = grow ? d+'px' : '';
+  tot.style.fontSize = grow ? (19*k).toFixed(3)+'px' : ''; tot.setAttribute('y', grow ? (70+2*k).toFixed(2) : '72');
+  lab.style.fontSize = grow ? (11*k).toFixed(3)+'px' : ''; lab.setAttribute('y', grow ? (70+18*k).toFixed(2) : '88');
+}
+/* D528: funnel rows take the height beyond the body's natural height in equal shares, so the bars thicken and the
+   steps' spacing stays as drawn; at the natural height --fn-x is 0 */
+function dsGrowFunnel(body){
+  const fn = body.querySelector('.ds-fn'); if(!fn) return;
+  const rows = fn.querySelectorAll('.ds-fnrow').length || 1, x = Math.max(0, body.clientHeight - parseFloat(getComputedStyle(body).flexBasis))/rows;
+  fn.style.setProperty('--fn-x', x.toFixed(2)+'px');
 }
 function dsFocus(){ if(DS.focus){ const el = document.querySelector(DS.focus); if(el) el.focus({preventScroll:true}); DS.focus = null; } }
 /* entering the page: the shipped dashboard on the first visit; each visit reads the reports again (O36 keeps edits) */
@@ -187240,6 +187278,7 @@ document.addEventListener('pointermove', e=>{
     if(R.el.classList.contains('ds-cell')){ const st = R.el.parentNode, tot = [...st.children].reduce((a,x)=>a+(x===R.el ? R.span : dsLay(x.dataset.dscard).span), 0);
       if(tot<=12){ st.style.gridColumn = 'span '+tot; st.style.gridTemplateColumns = 'repeat('+tot+',minmax(0,1fr))'; R.el.style.gridColumn = 'span '+R.span; } }
     else R.el.style.gridColumn = 'span '+R.span;
+    dsRedrawWide();   // D528: the row's height can change with the span, so drawings follow it live
     R.el.querySelector('.ds-sizetag').textContent = R.span+' of 12 columns'+(DS_SIZE_NAME[R.span] ? ', '+DS_SIZE_NAME[R.span] : '');
     return; }
   if(!DS_DRAG) return;
