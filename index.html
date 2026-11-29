@@ -2770,6 +2770,11 @@ body.rp-dragging .rp-figb:hover .rp-fig-l{color:var(--ink-3)}
 .ds-addrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--row-sep);font-size:12px;color:var(--ink)}
 .ds-addrow span:last-child{color:var(--brand);font-weight:500}
 .ds-addrow small{display:block;font-size:11px;color:var(--ink-3)}
+/* D531: + Card's search and its rows' Add button or Added text */
+.ds-addq{width:100%;margin-bottom:var(--s2)}
+.ds-addrow > .btn{flex:0 0 auto}
+.ds-addrow span.ds-added{flex:0 0 auto;color:var(--ink-3);font-weight:500}
+.ds-addnone{padding:var(--s3) 0;font-size:12px;color:var(--ink-3)}
 .ds-hero{height:320px}
 .ds-heroSvg{width:100%;height:100%;display:block}
 .ds-heroSvg .g{stroke:var(--line);stroke-width:1}
@@ -186887,7 +186892,8 @@ const DS_MON = RP_MON;
 /* what a card's display can switch to, by the display it ships with (O27); Donut only for four groups or fewer, part
    to whole (D478); a ratio has one display */
 const DS_OPTS = {number:['number','hbar','vbar','donut','table'], pace:['pace','vbar','table'], bullet:['bullet','hbar','table'],
-  stack:['stack','vbar','table'], funnel:['funnel','hbar','vbar','table'], slip:['slip']};
+  stack:['stack','vbar','table'], funnel:['funnel','hbar','vbar','table'], slip:['slip'],
+  group:['number','hbar','vbar','donut','table'], single:['number','table']};   // D531: a card added with + Card, grouped or not
 const DS_DISP_LABEL = {hbar:'Horizontal bar', vbar:'Vertical bar', donut:'Donut', funnel:'Funnel', number:'Number', table:'Table', pace:'Line with pace', bullet:'Goal bars', stack:'Stacked bar', slip:'Table'};
 const DS_SIZE_NAME = {3:'Compact', 4:'Small', 6:'Medium', 8:'Large', 12:'Full width'};
 /* card copy (O29): the one-line scope each display states, and the reason a measure is fixed. Keyed by report. */
@@ -186908,8 +186914,32 @@ const dsCard = id=>DS.cards.find(c=>c.id===id);
 const dsLay = id=>DS.layout.find(x=>x.id===id);
 /* the dashboard as shipped: each card from its record and its report (O5) */
 function dsLoad(){
-  DS.cards = DS_DASH ? DS_DASH.cards.map(c=>{ const r = rpEntry(c.report); return r ? {id:c.report, title:r.title, disp:c.display, meas:c.measure, kind:c.display, rep:r} : null; }).filter(Boolean) : [];
+  DS.cards = DS_DASH ? DS_DASH.cards.map(c=>{ const r = rpEntry(c.report); return r ? {id:c.report, title:r.title, disp:c.display, meas:c.measure, kind:c.display, rep:r, init:[c.display, c.measure]} : null; }).filter(Boolean) : [];
   DS.layout = DS_DASH ? DS_DASH.cards.filter(c=>rpEntry(c.report)).map(c=>({id:c.report, span:c.span})) : [];
+}
+/* D531: a card for a report added with + Card. Its display: the report's own chart where it has one (D478), else by its
+   groupings (R-C): none, Number; a row grouping and a column grouping, Stacked bar; one grouping that is a date,
+   Vertical bar; any other one grouping, Horizontal bar; never Donut. Where today's displays cannot draw that pick (the
+   Stacked bar draws only stage segments, the order of the stage-history card), it lands as Table. Its measure: facility
+   size where the report sums facility size, otherwise a fixed count. No scope line (R-A). It reads its report through
+   rpEval, as the shipped cards do (D478 Open decision 4). */
+function dsAuto(r){
+  const cfg = r.cfg, F = RP_TYPES[cfg.type].F(), gk = (cfg.gr||[]).find(k=>F[k]), ck = (cfg.gc||[]).find(k=>F[k]);
+  if(cfg.chart) return {hbar:'hbar', vbar:'vbar', donut:'donut'}[cfg.chart.type] || 'table';
+  if(!gk) return 'number';
+  if(ck) return ck==='stage' ? 'stack' : 'table';
+  return F[gk].date ? 'vbar' : 'hbar';
+}
+function dsNewCard(r){
+  const cfg = r.cfg, F = RP_TYPES[cfg.type].F(), grouped = !!(cfg.gr||[]).find(k=>F[k]), size = (cfg.sum||{}).size==='sum';
+  const c = {id:r.id, title:r.title, kind:grouped ? 'group' : 'single', rep:r, added:true, noun:RP_TYPES[cfg.type].noun, noSize:!size, meas:size ? 'size' : 'count'};
+  /* D532: a report whose own figure is the median of a duration in days (a figure with how "median" on a whole-number
+     field labelled in days) shows that figure, not a count; read from the definition, never the report's id */
+  const mk = !size && (cfg.figs||[]).map(x=>x.how==='median' && cfg.sum && cfg.sum[x.k]==='median' && x.k).find(k=>k && F[k] && F[k].num==='int' && /days/i.test(F[k].l));
+  if(mk){ c.med = mk; c.meas = 'med'; }
+  c.disp = dsAuto(r); if(c.disp==='stack') c.kind = 'stack';
+  if(!dsOpts(c).includes(c.disp)) c.disp = 'table';   // e.g. a report's own Donut over more than four groups
+  c.init = [c.disp, c.meas]; return c;
 }
 /* a card's report, read once per visit */
 function dsRes(c){ return DS.data[c.id] || (DS.data[c.id] = rpEval(c.rep.cfg)); }
@@ -186918,25 +186948,36 @@ const dsRatio = c=>!!(c.rep.cfg.rate || c.rep.cfg.vs);
 const dsStaged = c=>(c.rep.cfg.gr||[])[0]==='stage';
 const dsOrdered = c=>{ const k = (c.rep.cfg.gr||[])[0], f = RP_TYPES[c.rep.cfg.type].F()[k]; return !!(f && (f.order || f.cmp)); };
 const dsTall = c=>c.kind==='pace' || c.kind==='bullet';
-const dsOpts = c=>dsRatio(c) ? ['number'] : DS_OPTS[c.kind].filter(k=>k!=='donut' || dsSeries(c).length<=4);
+const dsOpts = c=>dsRatio(c) ? ['number'] : DS_OPTS[c.kind].filter(k=>k!=='donut' || (!c.med && dsSeries(c).length<=4));   // D532: a median is not part of a whole
 /* a card's groups as the displays draw them: {k label, n count, v facility size}. Months read "Jan"; the pace chart
    reads every month from January to this one, an empty month as 0. */
 function dsSeries(c){
   const res = dsRes(c);
   if(c.kind==='pace'){ const by = Object.fromEntries(res.groups.map(g=>[g.label, g]));
     return DS_MON.slice(0, +TODAY.slice(5,7)).map(m=>{ const g = by[m+' '+TODAY.slice(0,4)]; return {k:m, n:g ? g.n : 0, v:g ? g.v : 0}; }); }
-  return res.groups.map(g=>({k:g.label, n:g.n, v:g.v, by:g.by, sums:g.sums, list:g.list}));
+  if(c.added && !res.groups.length) return [{k:'All '+c.noun[1], n:res.n, v:res.v, m:c.med ? res.sums[c.med] : null}];   // D531: an ungrouped report, one row
+  return res.groups.map(g=>({k:g.label, n:g.n, v:g.v, by:g.by, sums:g.sums, list:g.list, m:c.med ? g.sums[c.med] : null}));
 }
-const dsVal = (c,x)=>c.meas==='count' ? x.n : x.v;
-const dsShort = (c,x)=>c.meas==='count' ? x.n.toLocaleString('en-US') : moneyShort(x.v);
-const dsLong = (c,x)=>c.meas==='count' ? x.n.toLocaleString('en-US')+' opportunities' : moneyPlain(x.v);
-const dsOther = (c,x)=>c.meas==='count' ? moneyPlain(x.v)+' facility size' : x.n.toLocaleString('en-US')+' opportunities';
+/* D532: a median in days, worded and rounded by the report page's own rpFmtAgg (its field table swapped in for the call) */
+function dsMedTxt(c, m){
+  if(m==null) return 'None';
+  const keep = RPF; RPF = RP_TYPES[c.rep.cfg.type].F();
+  try{ return rpFmtAgg(c.med, 'median', m)+' days'; } finally { RPF = keep; }
+}
+const dsVal = (c,x)=>c.meas==='med' ? x.m||0 : c.meas==='count' ? x.n : x.v;
+const dsShort = (c,x)=>c.meas==='med' ? dsMedTxt(c, x.m) : c.meas==='count' ? x.n.toLocaleString('en-US') : moneyShort(x.v);
+const dsNoun = (c,n)=>n.toLocaleString('en-US')+' '+(c.noun ? c.noun[n===1 ? 0 : 1] : 'opportunities');   // D531: a shipped card keeps "opportunities"
+const dsLong = (c,x)=>c.meas==='med' ? 'Median '+dsMedTxt(c, x.m) : c.meas==='count' ? dsNoun(c, x.n) : moneyPlain(x.v);
+const dsOther = (c,x)=>c.meas==='med' ? dsNoun(c, x.n) : c.noSize ? '' : c.meas==='count' ? moneyPlain(x.v)+' facility size' : dsNoun(c, x.n);
+/* the card copy: a shipped card's from DS_COPY; an added report with no facility size has a fixed count (O28) */
+const dsCopy = c=>DS_COPY[c.id] || (c.med ? {fixed:'Median days', why:'This report measures time in stage, so the card shows median days.'} :
+  c.noSize ? {fixed:'Count', why:'This report has no facility size, so the card counts records.'} : {});
 const dsTip = (c,x)=>tipAttr(x.k, dsLong(c,x), dsOther(c,x));
 const dsSorted = (c,g)=>dsOrdered(c) ? g : g.slice().sort((a,b)=>dsVal(c,b)-dsVal(c,a));
 const DS_STEPS = TRACK_STAGES.concat(['Won']);
 const dsK = (c,x)=>x.other ? 'k-other' : dsStaged(c) ? 'k-sr-'+Math.max(DS_STEPS.indexOf(x.k), 0) : 'k-brand';
 const dsFold = (s, keep)=>{ if(s.length<=keep+1) return s; const rest = s.slice(keep); return s.slice(0,keep).concat([{k:'Other', other:true, n:rest.reduce((a,x)=>a+x.n,0), v:rest.reduce((a,x)=>a+x.v,0)}]); };
-const dsTight = (c,x,px)=>c.meas==='count' || px>=480 || Math.abs(x.v)>=1e9 ? dsShort(c,x) : '$'+Math.round(x.v/1e6)+'M';   // O18a: under 480px dollar values in millions drop the decimal; $1B and up stays in billions (D525)
+const dsTight = (c,x,px)=>c.meas==='count' || c.meas==='med' || px>=480 || Math.abs(x.v)>=1e9 ? dsShort(c,x) : '$'+Math.round(x.v/1e6)+'M';   // O18a: under 480px dollar values in millions drop the decimal; $1B and up stays in billions (D525)
 /* the displays (O12 to O21). Each takes the card, its groups and the drawing's own width in px. */
 const DS_DRAW = {
   donut(c, g){
@@ -186955,7 +186996,7 @@ const DS_DRAW = {
       '<span class="ds-hbval">'+dsShort(c,x)+'</span></div>').join('')+(s.length>shown.length ? '<div class="ds-count">Top '+cap+' of '+s.length+'</div>' : '');
   },
   vbar(c, g, px){
-    const s = dsOrdered(c) ? g : dsFold(dsSorted(c, g), 5), mx = Math.max(...s.map(x=>dsVal(c,x)), 1);
+    const s = dsOrdered(c) ? g : c.med ? dsSorted(c, g) : dsFold(dsSorted(c, g), 5), mx = Math.max(...s.map(x=>dsVal(c,x)), 1);
     return '<div class="ds-vb">'+s.map(x=>'<div class="ds-vcol"'+dsTip(c,x)+'><div class="ds-vtrack"><div class="ds-vval">'+dsTight(c,x,px)+'</div><div class="ds-vbar '+dsK(c,x)+'" style="height:calc((100% - var(--s5)) * '+Math.max(dsVal(c,x)/mx, .01).toFixed(4)+')"></div></div>'+
       '<div class="ds-vname" title="'+esc(x.k)+'">'+esc(x.k)+'</div></div>').join('')+'</div>';
   },
@@ -186967,9 +187008,11 @@ const DS_DRAW = {
   },
   table(c, g){
     const s = dsSorted(c, g), head = RP_TYPES[c.rep.cfg.type].F()[(c.rep.cfg.gr||[])[0]];
-    const first = c.kind==='pace' ? 'Month' : c.kind==='stack' ? 'Date' : head ? (head.s || head.l).replace('Owner','BDO') : '';
-    return '<div class="ds-tbl"><table class="tbl"><thead><tr><th>'+esc(first)+'</th><th class="num">Opportunities</th><th class="num">Facility size</th></tr></thead><tbody>'+
-      s.map(x=>'<tr><td class="name" title="'+esc(x.k)+'">'+esc(x.k)+'</td><td class="num">'+x.n.toLocaleString('en-US')+'</td><td class="num">'+moneyPlain(x.v)+'</td></tr>').join('')+'</tbody></table></div>';
+    const first = c.kind==='pace' ? 'Month' : c.kind==='stack' && !c.added ? 'Date' : head ? (head.s || head.l).replace('Owner','BDO') : '';
+    const cnt = c.noun ? c.noun[1].charAt(0).toUpperCase()+c.noun[1].slice(1) : 'Opportunities', sz = !c.noSize;   // D531: an added card names its own records
+    const med = c.med ? 'Median days' : '';   // D533: Edit card's name for this measure; the report page's "Days in stage (median)" clipped at Small
+    return '<div class="ds-tbl"><table class="tbl"><thead><tr><th>'+esc(first)+'</th><th class="num">'+esc(cnt)+'</th>'+(sz ? '<th class="num">Facility size</th>' : '')+(med ? '<th class="num">'+esc(med)+'</th>' : '')+'</tr></thead><tbody>'+
+      s.map(x=>'<tr><td class="name" title="'+esc(x.k)+'">'+esc(x.k)+'</td><td class="num">'+x.n.toLocaleString('en-US')+'</td>'+(sz ? '<td class="num">'+moneyPlain(x.v)+'</td>' : '')+(med ? '<td class="num">'+dsMedTxt(c, x.m)+'</td>' : '')+'</tr>').join('')+'</tbody></table></div>';
   },
   /* O12 to O14: funded facility size accumulated by month from Jan 1 to today, against a dashed straight line from $0 on
      Jan 1 to the goal on Dec 31 (the pace, rpGoal); a vertical line at today. Drawn at the card's real width, never
@@ -187033,8 +187076,9 @@ function dsNum(c){
   const res = dsRes(c), G = res.goal;
   if(res.rate) return {fig:Math.round(res.rate.share*100)+'%', sub:res.rate.hit+' won of '+res.rate.of+' closed', extra:''};
   if(c.rep.cfg.vs==='remaining') return {fig:res.ratio.toFixed(1)+'x', sub:'Open pipeline against the '+moneyShort(Math.max(G.goal-G.funded, 0))+' still to fund', extra:''};
+  if(c.med) return {fig:dsMedTxt(c, res.sums[c.med]), sub:dsNoun(c, res.n), extra:''};   // D532: the report's overall median
   const fig = c.meas==='count' ? res.n.toLocaleString('en-US') : money(res.v);
-  if(!G) return {fig, sub:c.meas==='count' ? moneyShort(res.v)+' facility size' : res.n+' opportunities', extra:''};
+  if(!G) return {fig, sub:c.noSize ? 'Count of '+c.noun[1] : c.meas==='count' ? moneyShort(res.v)+' facility size' : c.added ? dsNoun(c, res.n) : res.n+' opportunities', extra:''};
   return {fig, sub:Math.round(G.funded/G.goal*100)+'% of the '+moneyShort(G.goal)+' goal · '+(c.meas==='count' ? moneyShort(res.v) : res.n+' opportunities'),
     extra:'<div class="ds-goal"'+tipAttr(c.title, moneyPlain(G.funded), 'Pace today '+moneyShort(G.pace)+', goal '+moneyShort(G.goal))+'><i style="width:'+Math.min(G.funded/G.goal*100,100).toFixed(1)+'%"></i><b style="left:'+Math.min(G.share*100,100).toFixed(1)+'%"></b></div>'};
 }
@@ -187044,12 +187088,16 @@ function dsCellHtml(l){
     '<div class="met-figure">'+n.fig+'</div><div class="met-sub">'+n.sub+'</div>'+n.extra+dsResizer(c)+'</div>';
 }
 /* the one-line scope states what the card's current display and measure show (O29) */
-const dsScope = c=>{ const s = (DS_COPY[c.id]||{}).scope; if(!s) return ''; return s[c.disp] || s['_'+c.meas] || s._all || ''; };
+const dsScope = c=>{ const s = dsCopy(c).scope; if(!s) return ''; return s[c.disp] || s['_'+c.meas] || s._all || ''; };
 function dsCardHtml(l){
   const c = dsCard(l.id), sc = dsScope(c);
   return '<div class="panel ds-tile" style="grid-column:span '+l.span+'" data-dscard="'+c.id+'"><div class="panel-header stacked"><div class="toggle-header-top">'+dsGrip(c)+'<div class="panel-title">'+esc(c.title)+'</div>'+dsMenuBtn(c)+'</div>'+
     (sc ? '<div class="panel-scope toggle-scope" title="'+esc(sc)+'">'+sc+'</div>' : '')+'</div><div class="panel-body">'+dsBodyHtml(c, dsPx(c.id, l.span), DS.tbl[c.id])+'</div>'+dsResizer(c)+'</div>';
 }
+/* D531 (R-A): "shipped" while the cards, their order, spans, displays and measures are the dashboard record's, else
+   "changed". Marked on the grid; scripts/check-card-layout.js exempts a changed dashboard's rows from R1 only. */
+const dsLayoutKind = ()=>DS_DASH && DS.layout.length===DS_DASH.cards.length && DS.layout.every((l,i)=>{ const r = DS_DASH.cards[i], c = dsCard(l.id);
+  return l.id===r.report && l.span===r.span && c.disp===r.display && c.meas===r.measure; }) ? 'shipped' : 'changed';
 /* number cards next to each other, as many as fit 12 columns, draw as one strip; the next starts a new strip (O6) */
 function dsGridInner(){
   let out = '', i = 0;
@@ -187069,14 +187117,14 @@ function dsHeadHtml(){
 }
 function dsHtml(){
   return dsHeadHtml()+dsBarHtml()+'<div class="ds-gridwrap'+(DS.editing ? ' ds-editing' : '')+'">'+(DS.editing ? '<div class="ds-guides">'+'<div></div>'.repeat(12)+'</div>' : '')+
-    '<div class="ds-grid" id="ds-grid">'+dsGridInner()+'</div>'+(DS.layout.length ? '' : '<div class="empty">This dashboard has no cards. '+(DS.editing ? 'Use + Card to add one from your saved reports.' : 'Choose Edit dashboard to add one.')+'</div>')+'</div>';
+    '<div class="ds-grid" id="ds-grid" data-dslayout="'+dsLayoutKind()+'">'+dsGridInner()+'</div>'+(DS.layout.length ? '' : '<div class="empty">This dashboard has no cards. '+(DS.editing ? 'Use + Card to add one from your saved reports.' : 'Choose Edit dashboard to add one.')+'</div>')+'</div>';
 }
 /* drawing: the page once on entry; the grid alone after a layout change; one card alone after a view change. Charts
    whose drawing depends on width are drawn once the grid is laid out, at their real width. */
 function dsDraw(){ const v = dsView(); if(!DS_DASH){ v.innerHTML = '<div class="empty">No dashboard.</div>'; return; } v.innerHTML = dsHtml(); dsRedrawWide(); dsFocus(); }
 function dsDrawGrid(){ const g = document.getElementById('ds-grid');
   if(!g || !DS.layout.length!==!!dsView().querySelector('.ds-gridwrap > .empty')) return dsDraw();   // the empty state comes or goes (O38)
-  g.innerHTML = dsGridInner(); dsRedrawWide(); dsFocus(); }
+  g.innerHTML = dsGridInner(); g.dataset.dslayout = dsLayoutKind(); dsRedrawWide(); dsFocus(); }
 function dsDrawCard(id){ const el = dsView().querySelector('.panel[data-dscard="'+id+'"]'), l = dsLay(id); if(!el || !l) return dsDrawGrid();
   el.outerHTML = dsCardHtml(l); dsRedrawWide(); dsFocus(); }
 /* the displays laid out by width (pace, vertical and stacked bars) drawn again at their card's measured width; the pace
@@ -187197,12 +187245,36 @@ let DS_PANEL = null;   // {el, kind 'edit' | 'add', id, back}
 function dsPanelInner(){
   const sheet = (title, sub, body)=>'<div class="ds-phead"><div><div class="ds-ptitle">'+title+'</div><div class="ds-psub">'+sub+'</div></div>'+
     '<button class="rh-more" data-dsclose="1" aria-label="Close">'+DS_IC_EDIT.x+'</button></div><div class="ds-pbody">'+body+'</div><div class="ds-pfoot"><button class="btn primary" data-dsclose="1">Done</button></div>';
-  if(DS_PANEL.kind==='add') return sheet('Add a card', 'From your saved reports', RP_LIB.map(x=>'<div class="ds-addrow"><span>'+esc(x.title)+'<small>'+esc(RP_TYPES[x.type].label)+' · '+esc(x.scope)+'</small></span><span>Add</span></div>').join(''));
+  if(DS_PANEL.kind==='add') return sheet('Add a card', 'From your saved reports', '<input class="rp-input ds-addq" data-dsaddq="1" placeholder="Search saved reports" aria-label="Search saved reports" autocomplete="off" value="'+esc(DS_PANEL.q||'')+'">'+
+    '<div class="ds-addlist">'+dsAddList()+'</div>');
   return sheet('Edit card', esc(dsCard(DS_PANEL.id).title), dsPanelBody());
+}
+/* D531: + Card's list (O39 amended): every saved report, filtered as you type on title, description and owner (R-F); a
+   report on the dashboard reads Added, the rest have Add (R-D) */
+const dsOn = id=>!!dsLay(id);
+function dsAddList(){
+  const q = (DS_PANEL.q||'').trim(), ql = q.toLowerCase();
+  const rows = RP_LIB.filter(x=>!ql || [x.title, x.desc, rpPerson(x.owner), RP_TYPES[x.type].label, x.scope].some(t=>String(t||'').toLowerCase().includes(ql)));   // D532: and the type and scope each row shows
+  if(!rows.length) return '<div class="ds-addnone">No reports match "'+esc(q)+'". Clear the search to see every report.</div>';
+  return rows.map(x=>'<div class="ds-addrow"><span>'+esc(x.title)+'<small>'+esc(RP_TYPES[x.type].label)+' · '+esc(x.scope)+'</small></span>'+
+    (dsOn(x.id) ? '<span class="ds-added">Added</span>' : '<button class="btn" data-dsadd="'+x.id+'" aria-label="Add '+esc(x.title)+'">Add</button>')+'</div>').join('');
+}
+/* adding (R-B): one change on the undo stack, the card after the last one, 4 columns (or its own minimum, 8 for the
+   close-dates table); a report removed and added again comes back as it was first drawn */
+function dsAddReport(id){
+  const r = rpEntry(id); if(!r || dsOn(id)) return;
+  dsChange(()=>{ let c = dsCard(id);
+    if(!c){ c = dsNewCard(r); DS.cards.push(c); } else { c.disp = c.init[0]; c.meas = c.init[1]; }
+    DS.layout.push({id, span:Math.max(4, dsMin(id))}); });
+  DS.added = id;
+}
+function dsAddRefresh(){
+  if(!DS_PANEL || DS_PANEL.kind!=='add') return;
+  const list = DS_PANEL.el.querySelector('.ds-addlist'); if(list) list.innerHTML = dsAddList();
 }
 /* the preview, then Display, Measure and Size (O26 to O28) */
 function dsPanelBody(){
-  const c = dsCard(DS_PANEL.id), l = dsLay(c.id), n = c.disp==='number' ? dsNum(c) : null, cp = DS_COPY[c.id]||{};
+  const c = dsCard(DS_PANEL.id), l = dsLay(c.id), n = c.disp==='number' ? dsNum(c) : null, cp = dsCopy(c);
   const o = (k, on, label, dis)=>'<button class="ds-opt'+(on?' on':'')+'" '+k+(dis?' disabled':'')+' aria-pressed="'+on+'">'+label+'</button>';
   const prev = n ? '<div class="met-label">'+esc(c.title)+'</div><div class="met-figure">'+n.fig+'</div><div class="met-sub">'+n.sub+'</div>'+n.extra : dsBodyHtml(c, 378);
   const fixed = !!cp.fixed;   // a ratio, a goal in dollars or a list has one measure, with its reason (O28)
@@ -187224,10 +187296,11 @@ function dsPanelOpen(kind, id){
   box.setAttribute('aria-label', kind==='edit' ? 'Edit card' : 'Add a card');
   scrim.addEventListener('click', e=>{ if(e.target===scrim || e.target.closest('[data-dsclose]')) dsPanelClose(); else dsPanelClick(e); });
   scrim.addEventListener('keydown', e=>{ if(e.key==='Tab') trapTab(e, box); if(e.key==='Escape'){ e.stopPropagation(); dsPanelClose(); } });
+  scrim.addEventListener('input', e=>{ if(e.target.matches('[data-dsaddq]')){ DS_PANEL.q = e.target.value; dsAddRefresh(); } });
   document.body.appendChild(scrim);
   lockScroll();
   surfEnter(scrim, 'pop');
-  const first = box.querySelector(kind==='edit' ? '.ds-opt.on:not([disabled])' : '[data-dsclose]');   // O26: focus moves into the panel
+  const first = box.querySelector(kind==='edit' ? '.ds-opt.on:not([disabled])' : '[data-dsaddq]');   // O26: focus moves into the panel; + Card's on its search (D531)
   (first || box).focus();
 }
 /* closing returns focus to what opened it: the card's menu button, or + Card (O26) */
@@ -187237,15 +187310,25 @@ function dsPanelClose(now){
   unlockScroll();
   if(now) el.remove(); else surfLeave(el, 'pop');
   if(!now){ const b = dsView().querySelector(back); if(b) b.focus({preventScroll:true}); }
+  /* D531: on closing + Card, the last card added is scrolled into view if it is out of it; no entrance motion (D118) */
+  const last = !now && DS.added && dsView().querySelector('#ds-grid [data-dscard="'+DS.added+'"]'); DS.added = null;
+  if(last) last.scrollIntoView({block:'nearest'});
 }
 /* after a change the panel's body is redrawn in place, no entrance; focus stays on the chosen control */
 function dsPanelRefresh(sel){
+  if(DS_PANEL && DS_PANEL.kind==='add'){ const f = document.activeElement, gone = f && DS_PANEL.el.contains(f) && f.closest('.ds-addlist');
+    dsAddRefresh(); if(gone) (DS_PANEL.el.querySelector('[data-dsaddq]')).focus({preventScroll:true}); return; }
   if(!DS_PANEL || DS_PANEL.kind!=='edit') return;
   if(!dsLay(DS_PANEL.id)) return dsPanelClose(true);   // its card undone away
   const body = DS_PANEL.el.querySelector('.ds-pbody'); body.innerHTML = dsPanelBody(); dsFitLabels(body);
   const f = sel && body.querySelector(sel); if(f) f.focus({preventScroll:true});
 }
 function dsPanelClick(e){
+  const add = DS_PANEL && DS_PANEL.kind==='add' && e.target.closest('[data-dsadd]');
+  if(add){   // D531: the card lands behind the panel; the row reads Added; focus moves to the next Add, or Done
+    const ids = [...DS_PANEL.el.querySelectorAll('[data-dsadd]')].map(x=>x.dataset.dsadd), next = ids[ids.indexOf(add.dataset.dsadd)+1];
+    dsAddReport(add.dataset.dsadd); dsAddRefresh();
+    (DS_PANEL.el.querySelector(next ? '[data-dsadd="'+next+'"]' : '.ds-pfoot [data-dsclose]')).focus({preventScroll:true}); return; }
   if(!DS_PANEL || DS_PANEL.kind!=='edit') return;
   const c = dsCard(DS_PANEL.id), l = dsLay(c.id);
   const d = e.target.closest('[data-dsdisp]'), m = e.target.closest('[data-dsmeas]'), z = e.target.closest('[data-dssize]');
