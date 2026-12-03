@@ -190,10 +190,6 @@ h1,h2,h3,p,dl,dd{margin:0}
   cursor:pointer;transition:background .12s var(--ease),color .12s var(--ease)}
 .rail-item:hover{background:var(--hover);color:var(--ink)}
 .rail-item.active{background:var(--paper);color:var(--brand);box-shadow:0 0 0 1px var(--line)}
-/* D243: --ink-2, not --ink-3 (4.27:1 on --rail, under 4.5:1). Hover steps to --ink so it still
-   reads as a change. */
-.rail-item.inert{color:var(--ink-2)}
-.rail-item.inert:hover{background:var(--hover);color:var(--ink)}
 /* D240: -2px inset, not CLAUDE.md's standard +2px offset (--focus-offset) - an outset ring on an
    84px-wide item with only 8px of side margin would clip against the rail's own edge or the
    neighbouring item. Still built from the standard tokens (calc, not a raw literal), never a
@@ -1224,6 +1220,69 @@ th.num .th-sort::after{position:static;transform:none;order:-1;flex:none;width:v
 /* D142: Partner account-type pill. Prospect reuses .tag.brand (the Account-type distinction
    isn't a product type, so it stays off the cat-a/-b/-c triples reserved for those). */
 .tag.cat-d{background:var(--cat-d-soft);color:var(--cat-d-ink)}
+
+/* ---------- the Network tab (D544, D545; spec Other/mocks/opp-network-spec-v5.html, O1 to O16, D542) ----------
+   Ported from the spec's nw.css. The list is the Contacts tab's card and table (.ct-card, .tbl, .ct-name) with fixed
+   columns; the map is drawn in SVG; the full view is the app's modal at one more size (D542 e). Nothing animates. */
+.nw-grid{display:grid;grid-template-columns:minmax(804px,7fr) minmax(0,4fr);gap:var(--s5);align-items:stretch;margin-bottom:var(--s5)}
+.nw-grid.nw-solo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1339px){.nw-grid{grid-template-columns:minmax(0,1fr)}}   /* O1: stacked, the list first */
+.nw-grid > .panel{margin-bottom:0;display:flex;flex-direction:column}
+.nw-grid > .panel > .panel-body{flex:1;display:flex;flex-direction:column}
+.nw-call{font-size:14px;color:var(--ink);margin:0 0 var(--s4)}
+.nw-tbl{width:100%;table-layout:fixed}
+.nw-tbl td{height:42px}
+.nw-tbl th,.nw-tbl td{padding-left:var(--s3);padding-right:var(--s3)}
+.nw-tbl .nw-c-rel{width:100px}.nw-tbl .nw-c-st{width:144px}.nw-tbl .nw-c-ow{width:128px}.nw-tbl .nw-c-lt{width:100px}.nw-tbl .nw-c-ac{width:128px;text-align:right}
+/* D546: the action column is 128px, not the spec's 116px, so the pressed "Intro requested" (113px) fits its 116px of room
+   and ends on the content edge, as "Request intro" does; the 12px come from Company. The list's minimum rises from the
+   spec's 792px to 804px (Kevin, 2026-12-02), so Company keeps its width where the list sits at its minimum. */
+/* O5: a company that both buys and sells carries both tags; the column widens only on a list that has one */
+.nw-dual .nw-tbl .nw-c-rel{width:132px}
+.nw-tbl td.nw-c-rel .tag + .tag{margin-left:var(--s1)}
+.nw-tbl td.nw-c-rel,.nw-tbl td.nw-c-st,.nw-tbl td.nw-c-ow,.nw-tbl td.nw-c-lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-line{display:flex;align-items:center;gap:var(--s2);min-width:0;white-space:nowrap}
+.nw-line > span:last-child:not(.tag){overflow:hidden;text-overflow:ellipsis}
+.nw-tbl .ct-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-all .tbl-wrap{max-height:572px;overflow-y:auto}   /* O8: shown in full, the list scrolls inside the card */
+.nw-more{display:flex;padding-top:var(--s3)}
+.nw-more button,.nw-expand{all:unset;cursor:pointer;font-size:12px;font-weight:500;color:var(--brand)}
+.nw-more button:hover,.nw-expand:hover{color:var(--brand-ink)}
+.nw-more button:focus-visible,.nw-expand:focus-visible,.nw-tbl a.ct-name:focus-visible{outline:var(--focus) solid var(--brand);outline-offset:var(--focus-offset)}
+.nw-empty{font-size:12px;color:var(--ink-2);padding:var(--s5) 0;text-align:center}
+.nw-map{width:100%;flex:1;min-height:0}
+.nw-map svg{display:block;width:100%}
+.nw-n{fill:var(--paper);stroke:var(--line-2)}
+.nw-n.none{fill:var(--page);stroke:var(--line-2);stroke-dasharray:1 3;stroke-linecap:round}
+.nw-n.lost{stroke-dasharray:4 3}
+.nw-n.client{fill:var(--brand);stroke:none}
+.nw-n.center{fill:var(--ink);stroke:none}
+.nw-n.more{fill:none;stroke:none}
+.nw-t{font-family:var(--ui);font-size:11px;font-weight:500;fill:var(--ink)}
+.nw-t.client,.nw-t.center{fill:var(--paper)}
+.nw-t.more{fill:var(--brand)}
+.nw-chk{fill:none;stroke:var(--paper);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.nw-l{stroke:var(--line-2);stroke-width:1.25;fill:none}
+.nw-l.client{stroke:var(--brand);stroke-width:1.75}
+.nw-ah{fill:var(--line-2)}.nw-ah.client{fill:var(--brand)}
+.nw-cap{font-family:var(--ui);font-size:11px;fill:var(--ink-3)}
+.nw-node{cursor:pointer}
+.nw-node:hover .nw-n:not(.client):not(.more){stroke:var(--brand)}
+.nw-node:hover .nw-t.more{fill:var(--brand-ink)}
+.nw-node:focus-visible{outline:var(--focus) solid var(--brand);outline-offset:var(--focus-offset)}
+.nw-key{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);padding-top:var(--s4);font-size:11px;color:var(--ink-2)}
+.nw-key span{display:inline-flex;align-items:center;gap:var(--s2)}
+.nw-key svg{flex:none}
+.nw-bar{min-height:24px}   /* O16: a button, as tall as the list's own bar, so the card below sits where it does there */
+/* O10, O11: the full view, the app's modal 32px from every edge (D542 e: an exception to D119's 640 and 900, this
+   surface only). Header as D119; the body holds the map and scrolls; the key sits at the foot. */
+.scrim.nw-full-scrim{padding:var(--s6)}
+.modal.nw-full{max-width:none;max-height:none;height:100%}
+.modal.nw-full .modal-head{border-bottom:0}
+.modal.nw-full .modal-body{padding:var(--s3) var(--s5) 0;display:flex;flex-direction:column}
+.modal.nw-full .modal-body .nw-map{flex:1}
+.modal.nw-full .modal-footer{padding:var(--s4) var(--s5) var(--s5)}
+.modal.nw-full .modal-footer .nw-key{padding-top:0}
 
 /* ---------- D106 parts (b)/(c) / D129: return bar ----------
    A slim bar above the record card, outside it (--page background, no border/shadow of its own)
@@ -2873,9 +2932,8 @@ body.rp-dragging .rp-figb:hover .rp-fig-l{color:var(--ink-3)}
 <div class="app">
   <!-- D240: icon-over-label rail. Icon paths share D226's exact technique (24x24 viewBox, fill
        none, stroke currentColor, stroke-width 1.75, round caps/joins) so the rail and the feed
-       read as one icon language; "Network" reuses the feed's own three-connected-nodes path
-       verbatim (D151: reuse only where the rendered result is genuinely identical), not a second
-       hand-drawn network glyph. Written as static markup, not a JS-generated railIconSvg(): unlike
+       read as one icon language (the Network, BDO Performance and Benchmarking stubs are removed,
+       D537). Written as static markup, not a JS-generated railIconSvg(): unlike
        the feed (data-driven, a variable set of rows built by JS), the rail is exactly six fixed
        routes that never change per record or per BDO, so there is nothing here for a JS layer to
        parameterize. -->
@@ -2907,18 +2965,6 @@ body.rp-dragging .rp-figb:hover .rp-fig-l{color:var(--ink-3)}
       <a class="rail-item" href="#/dashboards" data-route="dashboards">
         <svg class="rail-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
         <span class="rail-label">Dashboards</span>
-      </a>
-      <a class="rail-item inert" href="#/network" data-route="network" title="Network · soon" aria-label="Network · soon">
-        <svg class="rail-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4"/><path d="M8.3 13l7.4 4"/></svg>
-        <span class="rail-label">Network</span>
-      </a>
-      <a class="rail-item inert" href="#/bdoperf" data-route="bdoperf" title="BDO Performance · exec" aria-label="BDO Performance · exec">
-        <svg class="rail-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V13"/><path d="M11 21V7"/><path d="M18 21v-9"/><path d="M3 21h18"/></svg>
-        <span class="rail-label">BDO Performance</span>
-      </a>
-      <a class="rail-item inert" href="#/benchmarking" data-route="benchmarking" title="Benchmarking · phase 2" aria-label="Benchmarking · phase 2">
-        <svg class="rail-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16 15.5 9.5"/><circle cx="12" cy="16" r="1.2"/></svg>
-        <span class="rail-label">Benchmarking</span>
       </a>
     </div>
     <div class="rail-footer">
@@ -2968,9 +3014,6 @@ body.rp-dragging .rp-figb:hover .rp-fig-l{color:var(--ink-3)}
       <div class="view" id="view-accounts"></div>
       <div class="view" id="view-contacts"></div>
       <div class="view" id="view-account"></div>
-      <div class="view" id="view-network"></div>
-      <div class="view" id="view-bdoperf"></div>
-      <div class="view" id="view-benchmarking"></div>
       <div class="view" id="view-contact"></div>
       <div class="view" id="view-reports"></div>
       <div class="view" id="view-dashboards"></div>
@@ -175793,6 +175836,15 @@ D.networkEdges.forEach(e=>{
   (EDGES_BY_ACCT[e.toAccountId]=EDGES_BY_ACCT[e.toAccountId]||[]).push(e);
 });
 const CLOSED_WON_ACCT_IDS = new Set(D.opportunities.filter(o=>o.outcome==='won').map(o=>o.accountId));
+/* O14 (D543, spec Other/mocks/opp-network-spec-v5.html): the one reading of trade direction. An edge reads "from
+   <relationship> to": buys_from means the FROM account buys from the TO account. Returns 'buys' when account `id`
+   buys from the other company on edge `e`, 'sells' when it sells to it. Used by the Network tabs, the Account's
+   Trade relationships card and BDO Home's warm-intro row; never infer direction from which side an account is on. */
+function tradeRel(e, id){
+  const fromBuys = e.relationship==='buys_from';
+  return e.fromAccountId===id ? (fromBuys ? 'buys' : 'sells') : (fromBuys ? 'sells' : 'buys');
+}
+const tradeOther = (e, id)=>e.fromAccountId===id ? e.toAccountId : e.fromAccountId;
 
 function getAccount(id){ return PROSPECTS[id] || PARTNERS[id] || {name:'Unknown account'}; }
 /* D334: the live stores. Every record created in the session (quick-create, intake) is written to
@@ -176878,6 +176930,7 @@ function route(){
   const parts = hash.replace('#/','').split('/');
   const view = parts[0] || 'home';
   const id = parts[1];
+  const nwRet = nwReturning(view, id);   // O16 (D544): a return to the Network tab a company was opened from, or null
   if(document.getElementById('view-reports').classList.contains('active') && hash!==RP_AT) rpLeave(view!=='reports');   // O5, O6 (D505), H4
   if(document.getElementById('view-dashboards').classList.contains('active') && view!=='dashboards') dsLeave();   // D524: O22, O36
 
@@ -176898,9 +176951,6 @@ function route(){
     account: 'Account',
     intake: 'New opportunity',
     accounts: 'Accounts',
-    network: 'Network',
-    bdoperf: 'BDO Performance',
-    benchmarking: 'Benchmarking',
     contact: 'Contact',
     contacts: 'Contacts',
     reports: 'Reports',
@@ -176954,7 +177004,8 @@ function route(){
     /* D345: on Back or Forward, the tab this entry was left on wins (recTabFromState()); on a fresh
        navigation there is none, so the URL's section or Details. */
     const leftOn = recTabFromState('opp', id);
-    const section = OPP_SECTIONS.some(s=>s.key===leftOn) ? leftOn : OPP_SECTIONS.some(s=>s.key===parts[2]) ? parts[2] : null;
+    const section = nwRet ? 'network' : OPP_SECTIONS.some(s=>s.key===leftOn) ? leftOn : OPP_SECTIONS.some(s=>s.key===parts[2]) ? parts[2] : null;
+    if(nwRet) nwRestore(nwRet);   // O16: its sort, Show all and the list's own return context
     /* D106 parts (b)/(c)/D129, generalized by D146: LIST_RETURN_CTX only stays valid for the
        record it actually describes, checked by kind too now that it can point at either list.
        openPipelineRecord() and listStepRecord() both keep ctx.ids[ctx.index] in sync with whatever id
@@ -176992,7 +177043,8 @@ function route(){
        the valid tab set depends on the Account's own type/config (Prospect vs. Partner, plus a
        dual-type's extra 'secondary' tab), not one fixed list like OPP_SECTIONS this branch could
        check against up front. */
-    const section = recTabFromState('account', id) || parts[2] || null;   // D345, as the #/opp branch
+    const section = nwRet ? 'network' : recTabFromState('account', id) || parts[2] || null;   // D345, as the #/opp branch
+    if(nwRet) nwRestore(nwRet);   // O16 (D545): a return to this account's Network tab
     CT_OPP = null; CTA = {add:{open:false, q:'', i:0}, former:false};   // O7, O8 (D441): own state, reset on navigation
     if(LIST_RETURN_CTX && (LIST_RETURN_CTX.kind!=='accounts' || LIST_RETURN_CTX.ids[LIST_RETURN_CTX.index] !== id)) LIST_RETURN_CTX = null;
     renderAccount(id, section, true); showView('view-account');
@@ -177041,13 +177093,11 @@ function route(){
   }
   else if(view==='reports'){ rpEnter(); showView('view-reports'); rpDraw('now'); }
   else if(view==='dashboards'){ showView('view-dashboards'); dsEnter(); }   // D524: drawn showing, so each chart takes its real width (O13)   // D500: the starter report, until Reports home is built
-  else if(view==='network'){ renderStub('view-network','Network','The full trade-relationship graph explorer. This pass wires network insight into the Opportunity record only; the standalone explorer is next.'); showView('view-network'); }
-  else if(view==='bdoperf'){ renderStub('view-bdoperf','BDO Performance','Rep-level created/lost/won/activity intelligence — exec-only. Not built in this skeleton pass.'); showView('view-bdoperf'); }
-  else if(view==='benchmarking'){ renderStub('view-benchmarking','Benchmarking','Cross-firm benchmarking is a phase-2 network-effect play with a real cold-start problem — shown to Dan as a vision panel, not a built feature.'); showView('view-benchmarking'); }
   else { location.hash='#/home'; return; }
 
   document.getElementById('topbar-title').textContent = titles[view] || 'CerveauX';
   window.scrollTo(0,0);
+  if(nwRet) nwLand(nwRet);   // O16: page and list scroll, the full view, focus
   /* D106 parts (b)/(c)/D129, generalized by D146: applied AFTER the scrollTo(0,0) above, or it would be immediately
      overwritten. The list already drew the page holding the record (lpFromCtx()); lpLand() puts the scroll back and
      starts the row's flash (P11). */
@@ -177162,7 +177212,7 @@ function buildFeed(bdoId){
       type:'warm', score: 58 + sizeW(o) + (edge.goldenPath?6:0), oppId:o.id, section:'network',
       icon:'brand', glyph:feedIconSvg('net'), action:'Request intro',
       title:'Warm intro available into '+esc(acct.name),
-      sub:(edge.relationship==='buys_from'?'Buys from ':'Sells to ')+esc(other.name)+
+      sub:(tradeRel(edge, o.accountId)==='buys'?'Buys from ':'Sells to ')+esc(other.name)+   // O14: read for this account's side
           ' · Closed-Won account · '+moneyPlain(o.facilitySize)+' facility'
     });
   });
@@ -177541,7 +177591,7 @@ function sortRowsByColumn(rows, colIndex, type, dir){
 }
 document.addEventListener('click', function(e){
   const btn = e.target.closest('.th-sort');
-  if(!btn) return;
+  if(!btn || btn.dataset.nwsort) return;   // D544: the Network list sorts from state (O15), not the DOM
   const th = btn.closest('th');
   const table = btn.closest('table');
   const theadRow = table && table.querySelector('thead tr');
@@ -177566,7 +177616,7 @@ window.openModal = function(key){
   MODAL_OPEN_KEY = key;
   const d = def();
   const scrim = document.createElement('div');
-  scrim.className = 'scrim';
+  scrim.className = 'scrim'+(d.scrimCls ? ' '+d.scrimCls : '');   // D544: one more size, the Network full view
   scrim.id = 'modal-scrim';
   scrim.innerHTML =
     '<div class="modal'+(d.cls?' '+d.cls:'')+'" role="dialog" aria-modal="true" aria-label="'+esc(d.title)+'" tabindex="-1">'+
@@ -177581,7 +177631,8 @@ window.openModal = function(key){
   lockScroll();
   const box = scrim.querySelector('.modal');
   scrim.querySelector('.modal-close').addEventListener('click', closeModal);
-  scrim.addEventListener('mousedown', e=>{ if(e.target===scrim) closeModal(); });
+  /* D544: preventDefault, or the press's own focus change lands on the page after closeModal() put focus back (O12) */
+  scrim.addEventListener('mousedown', e=>{ if(e.target===scrim){ e.preventDefault(); closeModal(); } });
   box.focus();
 
   fadeEdges(scrim.querySelector('.modal-body'));
@@ -180576,7 +180627,7 @@ function panelVerdictHtml(text, cls){
    calls to decide which counterparty to light in brand: never a second definition invented for
    that panel later. The core test (an Account reachable via a networkEdge, either direction, that
    itself holds a Closed-Won Opportunity) already exists three times in this file: the feed's
-   `warm` candidate, networkPanelHtml() (the Opportunity's own Network tab), and
+   `warm` candidate, the Opportunity's own Network tab (D544 now ranks clients through nwStatus()), and
    pickIntakeAccount()/pickScenarioAccounts() (intake-scenario scoring), all built on the same
    EDGES_BY_ACCT + CLOSED_WON_ACCT_IDS pair reused here. None of the three needed a DISTINCT
    counterparty count (they count edges) or a funded-size ranking, which is why this is a new
@@ -181384,8 +181435,8 @@ function acctTradeRelationshipsHtml(a){
   const warm = warmPathsFor(a.id);
   const warmSet = new Set(warm.list);
   const withOther = edges.map(e=>({
-    rel: e.fromAccountId===a.id ? 'buys' : 'sells',
-    otherId: e.fromAccountId===a.id ? e.toAccountId : e.fromAccountId,
+    rel: tradeRel(e, a.id),   // O14
+    otherId: tradeOther(e, a.id),
   })).map(x=>({...x, other:getAccount(x.otherId), isWarm:warmSet.has(x.otherId)}));
   const buys = withOther.filter(x=>x.rel==='buys');
   const sells = withOther.filter(x=>x.rel==='sells');
@@ -181477,9 +181528,8 @@ function acctAuditTabHtml(opps){
       ' across '+opps.length+' opportunit'+(opps.length===1?'y':'ies')+'</div>'+
     '</div></div><div class="panel-body">'+body+'</div></div>';
 }
-/* D51, applied at tab-body granularity: the exact stub-panel language renderStub() uses for a
-   whole page, reused here for one tab of an otherwise-real record: Summary/Intelligence/Network
-   this commit. */
+/* D51, applied at tab-body granularity: the stub-panel language the side menu's stub pages used
+   (removed, D537), kept here for one tab of an otherwise-real record: Intelligence/Network. */
 function acctStubTabHtml(note){
   return '<div class="stub-panel">'+
       '<div class="stub-icon">&#9634;</div>'+
@@ -181550,6 +181600,7 @@ function renderAccount(id, section, isNav){
     activity: acts.length,
     documents: docs.length,
     secondary: secondaryCount,
+    network: nwCount(a.id),   // D545: the Network tab's rows, as on the Opportunity (D544)
   };
 
   /* D106 part (a), same semantics as renderOpp(): an explicit section always wins; absent falls
@@ -181570,7 +181621,7 @@ function renderAccount(id, section, isNav){
     ? acctProspectSummaryHtml(a, cfg)
     : acctPartnerSummaryHtml(a, cfg);
   else if(ACCOUNT_SECTION==='intelligence') sectionBody = acctStubTabHtml('Liens on file and D&B signal, surfaced with provenance (D130), land in pass 3.');
-  else if(ACCOUNT_SECTION==='network') sectionBody = acctStubTabHtml('The trade-relationship graph, and the D143 factoring-debtor overlay, land in pass 3.');
+  else if(ACCOUNT_SECTION==='network') sectionBody = nwTabHtml({view:'account', id:a.id, X:a.id});   // D545 (D538): the Network tab, the account in the middle
   else if(ACCOUNT_SECTION==='opportunities') sectionBody = acctDealsTabHtml(acctOpps.slice().sort((x,y)=>y.createdDate.localeCompare(x.createdDate)), 'Opportunities', 'opportunities');
   else if(ACCOUNT_SECTION==='referrals') sectionBody = acctDealsTabHtml(referredOpps.slice().sort((x,y)=>y.createdDate.localeCompare(x.createdDate)), 'Referrals', 'referrals');
   else if(ACCOUNT_SECTION==='contacts') sectionBody = ctaTabHtml(a);
@@ -181601,7 +181652,7 @@ function renderAccount(id, section, isNav){
      name, matching the mock's markup. .opp-header itself is still reused verbatim (unaffected). */
   tabBodyHoldBefore('view-account', id, isNav); // D246
   document.getElementById('view-account').innerHTML =
-    listReturnBarHtml()+
+    listReturnBarHtml()+nwBackBarHtml(a.id)+   // O16 (D544): "Back to {record}, Network"
     '<div class="opp-header">'+
       '<div class="acct-header-row">'+
         '<div class="acct-header-left">'+
@@ -182238,48 +182289,262 @@ function productFieldsHtml(recId, cls){
   return '<dl class="'+cls+'">'+rows.map(r=>'<div><dt>'+r[0]+'</dt><dd>'+efSpan(recId,r[1])+'</dd></div>').join('')+'</dl>';
 }
 
-let introRequested = {};
-window.requestIntro = function(oppId, btn){
-  introRequested[oppId]=true;
-  btn.textContent='Intro requested ✓';
-  btn.setAttribute('disabled','disabled');
-};
-
-function networkPanelHtml(o){
-  const edges = EDGES_BY_ACCT[o.accountId] || [];
-  const withOther = edges.map(e=>{
-    const otherId = e.fromAccountId===o.accountId ? e.toAccountId : e.fromAccountId;
-    return {edge:e, other:getAccount(otherId), otherId:otherId};
-  });
-  const wonEdges = withOther.filter(x=>CLOSED_WON_ACCT_IDS.has(x.otherId));
-
-  const rows = withOther.map(x=>{
-    const rel = x.edge.fromAccountId===o.accountId ? 'Buys from' : 'Sells to';
-    const wonTag = CLOSED_WON_ACCT_IDS.has(x.otherId) ? '<span class="tag pos">Closed-Won</span>' : '';
-    const goldenTag = x.edge.goldenPath ? '<span class="tag brand">Warm path</span>' : '';
-    return '<div class="feedrow static">'+
-      '<div class="feed-icon">'+(rel==='Buys from'?'←':'→')+'</div>'+
-      '<div class="feed-main"><div class="feed-title">'+rel+' '+esc(x.other.name)+'</div></div>'+
-      '<div class="tagrow">'+goldenTag+wonTag+'</div>'+
-    '</div>';
-  }).join('');
-
-  const cta = wonEdges.length
-    ? '<div class="panel-footer"><span>'+wonEdges.length+' path'+(wonEdges.length===1?'':'s')+' to a Closed-Won account</span>'+
-        '<button class="btn primary drill ml-auto" onclick="requestIntro(\''+o.id+'\',this)">'+
-          (introRequested[o.id] ? 'Intro requested ✓' : 'Request warm intro')+
-        '</button></div>'
-    : '';
-
-  return '<div class="panel">'+
-    '<div class="panel-header"><div class="panel-header-text">'+
-      '<div class="panel-title">Network insights</div>'+
-      '<div class="panel-scope">'+withOther.length+' trade relationships · connects to '+wonEdges.length+' Closed-Won account'+(wonEdges.length===1?'':'s')+'</div>'+
-    '</div></div>'+
-    '<div class="panel-body flush">'+(rows || '<div class="empty">No trade relationships on record for this account.</div>')+'</div>'+
-    cta+
-  '</div>';
+/* ================================================================
+   THE NETWORK TAB (D544; spec Other/mocks/opp-network-spec-v5.html, spec lines O1 to O16, D542). Direction B: a
+   "Warm paths" list beside a "Trade map" card, and a full view of the map. One record's view: an Opportunity, its
+   borrower in the middle (D544), or an Account, itself in the middle (D545). Direct suppliers and buyers only (D542 b);
+   direction from tradeRel() (O14). Every row, box and figure comes from the dataset's own trade links, opportunities and
+   activities (CLAUDE.md §2b). Nothing here animates (D118).
+   ================================================================ */
+const NW_SIDE_MAX = 6;           // O9: most boxes a side on the card's map (D542 d)
+const NW_CAP = 10, NW_TOP = 5;   // O8: over 10 rows, the top 5 and "Show all N"
+/* State, never the DOM (O15): the sort covers every row, including those Show all hides, and survives any re-render of
+   the tab. NW_FOR names the record it belongs to ('opp:<id>' or 'account:<id>'); another record's tab resets it. */
+let NW_FOR = null, NW_SORT = null, NW_ALL = false;
+let NW_FULL = null;              // O10: the record the full view shows
+let NW_BACK = null;              // O16: the way back from a company opened here
+const NW_ASKED = {};             // O7: '<record>:<company>', until reload
+const nwKey = c=>c.view+':'+c.id;
+const nwCtxOpp = o=>({view:'opp', id:o.id, X:o.accountId});
+function nwCtxOf(k){
+  const i = k.indexOf(':'), view = k.slice(0, i), id = k.slice(i+1);
+  return view==='opp' ? nwCtxOpp(getOpp(id)) : {view, id, X:id};
 }
+const nwRecName = c=>c.view==='opp' ? getOpp(c.id).name : getAccount(c.id).name;
+/* O6: Client since the year of its earliest funded date; else Open and the stage of its most recently created open
+   opportunity; else Lost and the year its most recent lost opportunity closed; else No opportunity. */
+function nwStatus(id){
+  const opps = allOpps().filter(o=>o.accountId===id);
+  const won = opps.filter(o=>o.outcome==='won'), open = opps.filter(o=>o.outcome==='open'), lost = opps.filter(o=>o.outcome==='lost');
+  if(won.length) return {k:'client', y:String(won.map(o=>o.fundedDate).filter(Boolean).sort()[0]||'').slice(0, 4)};
+  if(open.length) return {k:'open', stage:open.slice().sort((a,b)=>b.createdDate.localeCompare(a.createdDate))[0].stage};
+  if(lost.length) return {k:'lost', y:String(lost.map(o=>lostDateOf(o)||'').sort().pop()||'').slice(0, 4)};
+  return {k:'none'};
+}
+const NW_RANK = {client:0, open:1, lost:2, none:3};
+const nwTouch = id=>{ const d = (ACTS_BY_ACCT[id]||[]).map(a=>a.date).filter(x=>x<=TODAY).sort().pop(); return d ? daysBetween(d, TODAY) : null; };
+const nwOwner = a=>{ const b = a.accountTypes ? BDOS[accountConfig(a).ownerId] : null; return b ? b.name : ''; };
+/* O4, O5: one row per company the account trades with directly; a company that both buys and sells has one row with
+   both tags and a box on each side of the map. */
+function nwModel(c){
+  const X = c.X, by = {}, rows = [];
+  (EDGES_BY_ACCT[X]||[]).forEach(e=>{
+    const id = tradeOther(e, X);
+    if(!by[id]){ by[id] = {id, a:getAccount(id), rels:{}}; rows.push(by[id]); }
+    by[id].rels[tradeRel(e, X)] = true;
+  });
+  rows.forEach(r=>{
+    r.st = nwStatus(r.id); r.touch = nwTouch(r.id); r.owner = nwOwner(r.a);
+    r.roles = (r.rels.sells ? ['Buyer'] : []).concat(r.rels.buys ? ['Supplier'] : []);   // X sells to a Buyer, buys from a Supplier
+  });
+  /* O4: Client, Open, Lost, No opportunity; inside each, most recent touch first, then name. The map uses it too. */
+  rows.sort((p,q)=>NW_RANK[p.st.k]-NW_RANK[q.st.k] || (p.touch==null?1e9:p.touch)-(q.touch==null?1e9:q.touch) || p.a.name.localeCompare(q.a.name));
+  return {c, X, xa:getAccount(X), rows, sup:rows.filter(r=>r.rels.buys), buy:rows.filter(r=>r.rels.sells)};
+}
+const nwCount = X=>new Set((EDGES_BY_ACCT[X]||[]).map(e=>tradeOther(e, X))).size;   // the tab's count: its rows (O4)
+/* O3 */
+function nwCall(m){
+  const n = m.rows.length, name = esc(m.xa.name), cl = m.rows.filter(r=>r.st.k==='client');
+  if(!n) return '';
+  if(!cl.length) return n===1 ? 'The one company '+name+' trades with is not a client.' : 'None of the '+n+' companies '+name+' trades with is a client.';
+  const s = cl.filter(r=>r.rels.sells).length, b = cl.length-s, of = x=>x+' of your clients', parts = [];   // O3: "N of your clients", 1 included (the mock's code dropped the s)
+  if(s) parts.push('sells to '+of(s));
+  if(b) parts.push('buys from '+(s ? b+(b===1?' other':' others') : of(b)));
+  return name+' '+parts.join(' and ')+'.';
+}
+/* O15: first click ascending, second descending, blanks last both ways. Status: Client, Open in stage order, Lost,
+   No opportunity. */
+const NW_KEYS = {
+  co:r=>r.a.name.toLowerCase(), rel:r=>r.roles.join(' '),
+  st:r=>NW_RANK[r.st.k]+' '+(r.st.k==='open' ? TRACK_STAGES.indexOf(r.st.stage) : (r.st.y||'')),
+  ow:r=>r.owner.toLowerCase(), lt:r=>r.touch };
+function nwSorted(rows){
+  if(!NW_SORT) return rows;
+  const k = NW_KEYS[NW_SORT.col], mul = NW_SORT.dir==='asc' ? 1 : -1;
+  return rows.slice().sort((p,q)=>{
+    const a = k(p), b = k(q), ea = a==null || a==='', eb = b==null || b==='';
+    if(ea || eb) return ea===eb ? 0 : ea ? 1 : -1;
+    return (typeof a==='number' ? a-b : String(a).localeCompare(String(b)))*mul;
+  });
+}
+/* sortableTh's look (.th-sort, aria-sort), with the sort held in NW_SORT; the delegated DOM sort skips data-nwsort. */
+const nwTh = (col, label, cls)=>{ const on = NW_SORT && NW_SORT.col===col;
+  return '<th'+(cls?' class="'+cls+'"':'')+(on?' aria-sort="'+(NW_SORT.dir==='asc'?'ascending':'descending')+'"':'')+
+    '><button type="button" class="th-sort" data-nwsort="'+col+'">'+label+'</button></th>'; };
+const nwAgo = t=>t==null ? '' : t===0 ? 'Today' : t+(t===1?' day ago':' days ago');
+const nwStHtml = st=>st.k==='client' ? '<span class="tag pos">Client</span><span>since '+st.y+'</span>'
+  : st.k==='open' ? '<span class="tag neutral">Open</span><span>'+esc(st.stage)+'</span>'
+  : st.k==='lost' ? '<span class="tag neg">Lost</span><span>'+st.y+'</span>' : '<span>No opportunity</span>';
+function nwListHtml(m){
+  const c = m.c, k = nwKey(c), n = m.rows.length, cap = n>NW_CAP && !NW_ALL ? NW_TOP : n;
+  const dual = m.rows.some(r=>r.roles.length>1);
+  const body = nwSorted(m.rows).slice(0, cap).map(r=>{
+    const ask = k+':'+r.id, can = r.st.k==='client';   // O7: client rows only
+    return '<tr><td><a class="ct-name" data-nwgo="'+k+'" data-nwfrom="list" href="#/account/'+r.id+'/summary" title="'+esc(r.a.name)+'">'+esc(r.a.name)+'</a></td>'+
+      '<td class="nw-c-rel">'+r.roles.map(x=>'<span class="tag neutral">'+x+'</span>').join('')+'</td>'+
+      '<td class="nw-c-st"><div class="nw-line">'+nwStHtml(r.st)+'</div></td>'+
+      '<td class="nw-c-ow" title="'+esc(r.owner)+'">'+esc(r.owner)+'</td><td class="nw-c-lt">'+nwAgo(r.touch)+'</td>'+
+      '<td class="nw-c-ac">'+(can ? '<button type="button" class="btn" data-nwask="'+ask+'"'+(NW_ASKED[ask]?' disabled':'')+'>'+(NW_ASKED[ask]?'Intro requested':'Request intro')+'</button>' : '')+'</td></tr>';
+  }).join('');
+  const nPaths = m.rows.filter(r=>r.st.k==='client').length, call = nwCall(m);
+  const verdict = nPaths ? panelVerdictHtml(nPaths+' warm path'+(nPaths===1?'':'s'), 'brand') : '';
+  const scope = c.view==='opp' ? 'From the account, '+esc(m.xa.name) : n+' trade relationship'+(n===1?'':'s');   // O2; D545
+  return '<div class="panel ct-card nw-card'+(NW_ALL?' nw-all':'')+(dual?' nw-dual':'')+'">'+panelHeaderHtml('Warm paths', scope, verdict)+
+    '<div class="panel-body">'+
+    (n ? (call ? '<p class="nw-call">'+call+'</p>' : '')+
+      '<div class="tbl-wrap"><table class="tbl nw-tbl"><thead><tr>'+nwTh('co','Company')+nwTh('rel','Relationship','nw-c-rel')+nwTh('st','Status','nw-c-st')+
+        nwTh('ow','Owner','nw-c-ow')+nwTh('lt','Last touch','nw-c-lt')+'<th class="nw-c-ac"></th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+      (n>NW_CAP ? '<div class="nw-more"><button type="button" data-nwall="1">'+(NW_ALL ? 'Show top '+NW_TOP : 'Show all '+n)+'</button></div>' : '')
+    : '<div class="nw-empty">No trade links are on file for '+esc(m.xa.name)+', so there is no path to a client yet.</div>')+
+    '</div></div>';
+}
+/* O9: the key draws the boxes' own four marks */
+const nwSw = k=>'<svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><rect class="nw-n '+k+'" x=".5" y=".5" width="19" height="11" rx="3"></rect>'+
+  (k==='client' ? '<path class="nw-chk" d="M6.5 6.2l2.4 2.4 4.6-5"></path>' : '')+'</svg>';
+const NW_KEY_HTML = '<div class="nw-key"><span>'+nwSw('client')+'Client</span><span>'+nwSw('open')+'Open</span><span>'+nwSw('lost')+'Lost</span>'+
+  '<span>'+nwSw('none')+'No opportunity</span><span>Arrows run from supplier to buyer</span></div>';
+const nwSides = m=>'Buys from '+m.sup.length+' · sells to '+m.buy.length;
+function nwMapCardHtml(m){
+  const k = nwKey(m.c);
+  return '<div class="panel nw-mapcard">'+panelHeaderHtml('Trade map', nwSides(m), '<button type="button" class="nw-expand" data-nwfull="'+k+'">Expand &rsaquo;</button>')+
+    '<div class="panel-body"><div class="nw-map" data-nwmap="'+k+'" data-mode="card"></div>'+NW_KEY_HTML+'</div></div>';
+}
+/* One drawing routine, two modes, three columns: suppliers, the company, buyers. card: at most NW_SIDE_MAX boxes a side,
+   rows 40 to 72px apart, centred in the card's height (O9). full: every supplier and buyer, larger, the sheet scrolls
+   (O11). Drawn once laid out, since it measures its box and each name. */
+function nwDraw(el){
+  el.innerHTML = '';
+  const W = Math.floor(el.clientWidth), AV = Math.floor(el.clientHeight); if(!W) return;
+  const c = nwCtxOf(el.dataset.nwmap), k = nwKey(c), m = nwModel(c), full = el.dataset.mode==='full';
+  const capd = (l, word)=>!full && l.length>NW_SIDE_MAX ? l.slice(0, NW_SIDE_MAX-1).concat([{more:l.length-(NW_SIDE_MAX-1), word}]) : l;
+  const sup = capd(m.sup, 'suppliers'), buy = capd(m.buy, 'buyers');
+  const GAP = full ? 96 : 28, NW = Math.min(full ? 300 : 150, Math.floor((W-GAP*2)/3)), NH = 28, TOP = 28;
+  const maxN = Math.max(1, sup.length, buy.length);
+  const STEP = Math.max(40, Math.min(full ? 44 : 72, Math.floor((AV-TOP)/maxN)));
+  const natural = TOP+maxN*STEP, H = Math.max(natural, AV), off = Math.floor((H-natural)/2);
+  const x0 = Math.floor((W-(3*NW+2*GAP))/2), colX = i=>x0+i*(NW+GAP);
+  const ys = n=>Array.from({length:n}, (_,i)=>off+TOP+(natural-TOP-n*STEP)/2+i*STEP+(STEP-NH)/2);
+  const pos = {}, place = (list, col, side)=>{ const y = ys(list.length); list.forEach((n,i)=>{ pos[side+(n.id||'more')] = {x:colX(col), y:y[i]}; }); };
+  place(sup, 0, 's:'); place(buy, 2, 'b:');
+  pos.c = {x:colX(1), y:off+TOP+(natural-TOP)/2-NH/2};
+  const box = (p, a, kind, id)=>{
+    const inner = '<title>'+esc(a.name)+'</title><rect class="nw-n '+kind+'" x="'+p.x+'" y="'+p.y+'" width="'+NW+'" height="'+NH+'" rx="6"></rect>'+
+      (kind==='client' ? '<path class="nw-chk" d="M'+(p.x+9)+' '+(p.y+14.5)+'l3 3 5.5-6"></path>' : '')+
+      '<text class="nw-t '+kind+'" data-full="'+esc(a.name)+'" data-max="'+(NW-(kind==='client'?24:12)-8)+'" x="'+(p.x+(kind==='client'?24:12))+'" y="'+(p.y+18)+'">'+esc(a.name)+'</text>';
+    return kind==='center' ? '<g>'+inner+'</g>' : '<a class="nw-node" data-nwgo="'+k+'" data-nwfrom="'+(full?'full':'card')+'" href="#/account/'+id+'/summary">'+inner+'</a>';
+  };
+  const more = (p, n)=>'<a class="nw-node" tabindex="0" role="button" data-nwfull="'+k+'"><rect class="nw-n more" x="'+p.x+'" y="'+p.y+'" width="'+NW+'" height="'+NH+'"></rect>'+
+    '<text class="nw-t more" x="'+(p.x+12)+'" y="'+(p.y+18)+'">+'+n.more+' more '+n.word+'</text></a>';
+  /* a line from supplier to buyer between the facing edges of the two boxes, the arrowhead at the buyer */
+  const link = (a, b, client)=>{ const ltr = a.x<b.x, x1 = ltr ? a.x+NW : a.x, x2 = ltr ? b.x-7 : b.x+NW+7, y1 = a.y+NH/2, y2 = b.y+NH/2, mx = (x1+x2)/2;
+    return '<path class="nw-l'+(client?' client':'')+'" d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"></path>'+
+      '<path class="nw-ah'+(client?' client':'')+'" d="M'+(ltr?x2+7:x2-7)+' '+y2+'l'+(ltr?-7:7)+' -3.5v7z"></path>'; };
+  let g = '', nodes = box(pos.c, m.xa, 'center');
+  sup.forEach(n=>{ if(n.more) nodes += more(pos['s:more'], n); else { g += link(pos['s:'+n.id], pos.c, n.st.k==='client'); nodes += box(pos['s:'+n.id], n.a, n.st.k, n.id); } });
+  buy.forEach(n=>{ if(n.more) nodes += more(pos['b:more'], n); else { g += link(pos.c, pos['b:'+n.id], n.st.k==='client'); nodes += box(pos['b:'+n.id], n.a, n.st.k, n.id); } });
+  const cap = (i, t)=>'<text class="nw-cap" x="'+colX(i)+'" y="'+(off+14)+'">'+t+'</text>';
+  el.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="Trade map for '+esc(m.xa.name)+'">'+
+    (sup.length ? cap(0, 'Suppliers') : '')+(buy.length ? cap(2, 'Buyers') : '')+g+nodes+'</svg>';
+  /* O9: a name is cut only when its measured width does not fit its box */
+  el.querySelectorAll('text.nw-t[data-full]').forEach(t=>{ const max = +t.dataset.max, s = t.dataset.full; let n = s.length;
+    while(n>1 && t.getComputedTextLength()>max){ n--; t.textContent = s.slice(0, n).trimEnd()+'…'; } });
+}
+const nwDrawAll = ()=>document.querySelectorAll('.nw-map[data-nwmap]').forEach(nwDraw);
+window.addEventListener('resize', nwDrawAll);
+function nwTabHtml(c){
+  const k = nwKey(c);
+  if(NW_FOR!==k){ NW_FOR = k; NW_SORT = null; NW_ALL = false; }   // O15: another record's tab resets the sort
+  const m = nwModel(c);
+  requestAnimationFrame(nwDrawAll);   // the maps measure their box, so they draw once the tab is showing
+  return '<div class="nw-grid'+(m.rows.length ? '' : ' nw-solo')+'">'+nwListHtml(m)+(m.rows.length ? nwMapCardHtml(m) : '')+'</div>';
+}
+function sectionNetworkHtml(o){ return nwTabHtml(nwCtxOpp(o)); }
+/* Sort and Show all redraw the list card in place (and the map, which takes the list card's height), not the page. */
+function nwRedrawList(){
+  const card = document.querySelector('.view.active .nw-card'); if(!card || !NW_FOR) return;
+  card.outerHTML = nwListHtml(nwModel(nwCtxOf(NW_FOR)));
+  nwDrawAll();
+}
+/* O10 to O12: the full view is the app's modal (scrim, lockScroll, trapTab, Escape, focus return) at one more size,
+   32px from every edge (D542 e). */
+MODALS.nwfull = ()=>{
+  const m = nwModel(NW_FULL);
+  return {title:'Trade map', scope:esc(m.xa.name)+' · '+nwSides(m).toLowerCase(), cls:'nw-full', scrimCls:'nw-full-scrim',
+    body:'<div class="nw-map" data-nwmap="'+nwKey(NW_FULL)+'" data-mode="full"></div>', footer:NW_KEY_HTML};
+};
+function nwFullOpen(k, opener, y){
+  NW_FULL = nwCtxOf(k);
+  openModal('nwfull');
+  MODAL_RETURN_FOCUS = opener || null;   // O12: focus returns to what opened it (Safari does not focus a clicked button)
+  const body = document.querySelector('#modal-scrim .modal-body');
+  nwDraw(body.querySelector('.nw-map'));
+  if(y) body.scrollTop = y;
+  fadeEdges(body);
+}
+/* O16: the way back. A company opened from the tab (a list name, a box on the card's map or in the full view) shows
+   "Back to {record}, Network" above it, across that account's tabs, until the user leaves for anywhere else. The record's
+   own history entry is marked, so the browser's Back is recognized as a return wherever the tab was reached (a tab
+   click or the address); the bar's button pushes the tab's address with `going` set. route() hands the record back
+   (nwReturning) and lands it (nwLand). */
+function nwGo(a){
+  const k = a.dataset.nwgo, c = nwCtxOf(k), href = a.getAttribute('href'), full = MODAL_OPEN_KEY==='nwfull';
+  const fb = full ? document.querySelector('#modal-scrim .modal-body') : null, w = document.querySelector('.view.active .nw-all .tbl-wrap');
+  const token = Date.now()+'.'+Math.random();
+  NW_BACK = {view:c.view, id:c.id, key:k, acct:href.split('/')[2], href, from:a.dataset.nwfrom, token, going:false,
+    y:SCROLL_LOCK_Y!==null ? SCROLL_LOCK_Y : window.scrollY, listY:w ? w.scrollTop : 0, fullY:fb ? fb.scrollTop : 0,
+    sort:NW_SORT, all:NW_ALL, list:LIST_RETURN_CTX};
+  try{ history.replaceState(Object.assign({}, history.state||{}, {nwBack:token}), ''); }catch(e){}
+  if(full) closeModal();   // before leaving, so its scroll unlock never lands on the account
+  location.hash = href;
+}
+function nwReturning(view, id){
+  const b = NW_BACK; if(!b) return null;
+  if(view===b.view && id===b.id && (b.going || (history.state && history.state.nwBack===b.token))){ NW_BACK = null; return b; }
+  if(!(view==='account' && id===b.acct)) NW_BACK = null;   // gone elsewhere: the way back ends
+  return null;
+}
+function nwRestore(b){ NW_FOR = b.key; NW_SORT = b.sort; NW_ALL = b.all; if(b.list) LIST_RETURN_CTX = b.list; }
+function nwLand(b){
+  const land = ()=>{
+    window.scrollTo(0, b.y);
+    const v = document.querySelector('.view.active'), w = v && v.querySelector('.nw-all .tbl-wrap'); if(w) w.scrollTop = b.listY;
+    return v;
+  };
+  land();
+  requestAnimationFrame(()=>{   // after the maps draw (their frame was asked for first)
+    const v = land(); if(!v) return;
+    if(b.from==='full'){
+      nwFullOpen(b.key, v.querySelector('.nw-expand'), b.fullY);
+      const t = document.querySelector('#modal-scrim a[data-nwgo][href="'+b.href+'"]'); if(t) t.focus({preventScroll:true});
+    } else {
+      const t = v.querySelector((b.from==='list' ? '.nw-card' : '.nw-mapcard')+' a[data-nwgo][href="'+b.href+'"]'); if(t) t.focus({preventScroll:true});
+    }
+  });
+}
+function nwBackBarHtml(acctId){
+  if(!NW_BACK || NW_BACK.acct!==acctId) return '';
+  return '<div class="pipe-return-bar nw-bar"><button type="button" class="drill" data-nwback="1">Back to '+esc(nwRecName(nwCtxOf(NW_BACK.key)))+', Network</button></div>';
+}
+document.addEventListener('click', e=>{
+  const t = e.target; if(!t.closest) return;
+  const sb = t.closest('[data-nwsort]');
+  if(sb){ const col = sb.dataset.nwsort; NW_SORT = {col, dir:NW_SORT && NW_SORT.col===col && NW_SORT.dir==='asc' ? 'desc' : 'asc'};
+    nwRedrawList(); const nb = document.querySelector('.view.active [data-nwsort="'+col+'"]'); if(nb) nb.focus({preventScroll:true}); return; }   // O15
+  const go = t.closest('[data-nwgo]');
+  if(go){ if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); nwGo(go); return; }
+  if(t.closest('[data-nwback]')){ if(NW_BACK){ NW_BACK.going = true; location.hash = '#/'+NW_BACK.view+'/'+NW_BACK.id+'/network'; } return; }
+  const ask = t.closest('[data-nwask]');
+  if(ask){ NW_ASKED[ask.dataset.nwask] = true; ask.textContent = 'Intro requested'; ask.disabled = true; return; }   // O7: nothing is logged
+  if(t.closest('[data-nwall]')){ NW_ALL = !NW_ALL; nwRedrawList(); const b = document.querySelector('.view.active [data-nwall]'); if(b) b.focus({preventScroll:true}); return; }
+  const f = t.closest('[data-nwfull]');
+  if(f){ e.preventDefault(); nwFullOpen(f.dataset.nwfull, f); }
+});
+/* "+N more" is a box drawn as a button (role, tabindex): Enter and Space open the full view */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const f = e.target.closest && e.target.closest('a[data-nwfull]');
+  if(f){ e.preventDefault(); nwFullOpen(f.dataset.nwfull, f); }
+});
 
 /* Pass 2, commit 3: shared by lienPanelHtml() (Opportunity Intelligence tab, unchanged behavior)
    and the Prospect Summary's own Liens on file panel, so the subordinate-lien velocity finding
@@ -182696,10 +182961,6 @@ function sectionDetailsHtml(o, recId, acct){
     sectionProductTermsCardHtml(o, recId), sectionUnderwritingCardHtml(o, recId)].filter(Boolean);
   if(cards.length % 2) cards[cards.length-1] = cards[cards.length-1].replace(/^<div class="panel"/, '<div class="panel opp-details-full"');
   return '<div class="opp-details-rows">'+cards.join('')+'</div>';
-}
-function sectionNetworkHtml(o){
-  return networkPanelHtml(o)+
-    '<div class="velocity-note">This list is the real signal today — round 3 adds the full trade-relationship graph explorer on top of it.</div>';
 }
 /* ================================================================
    THE ACTIVITY TAB (D373; rulings D359 to D369; spec Other/mocks/activity-tab-spec-v3.html, its
@@ -184208,7 +184469,7 @@ function renderOpp(id, section, isNav){
      second count that could drift from what the tab actually shows on click. Details carries
      no count, it's the overview, not a collection. */
   const sectionCounts = {
-    network: (EDGES_BY_ACCT[o.accountId]||[]).length,
+    network: nwCount(o.accountId),   // D544: the Network tab's rows (O4)
     intelligence: (LIENS_BY_ACCT[o.accountId]||[]).length,
     contacts: ctParties(o.id).length,   // D412: every row on the tab, companies included
     activity: acts.length,
@@ -185176,19 +185437,6 @@ window.submitQuickCreate = function(){
   location.hash = '#/opp/'+opp.id;
   toastDealCreated(opp); // D267, moment 2
 };
-
-/* ================================================================
-   STUBS
-   ================================================================ */
-function renderStub(viewId, title, note){
-  document.getElementById(viewId).innerHTML =
-    '<h1 class="page-heading">'+title+'</h1>'+
-    '<div class="stub-panel">'+
-      '<div class="stub-icon">&#9634;</div>'+
-      '<div class="stub-title">Not built in this pass</div>'+
-      '<div class="stub-sub">'+note+'</div>'+
-    '</div>';
-}
 
 /* ================================================================
    REPORTS (D482 to D499; spec Other/mocks/report-run-builder-spec-v1.html, spec lines O1 to O63, D492). The run page,
