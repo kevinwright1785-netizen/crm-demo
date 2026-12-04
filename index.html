@@ -396,6 +396,8 @@ button.drill:focus-visible{outline:var(--focus) solid var(--brand);outline-offse
 .tagrow{display:flex;gap:var(--s2)}
 .actions-end{display:flex;gap:var(--s3);justify-content:flex-end}
 .ml-auto{margin-left:auto}
+.lien-tbl th:first-child,.lien-tbl td:first-child,.au-tbl th:first-child,.au-tbl td:first-child{padding-left:0}   /* D550, D553 (O8): R3, as the Contacts card (D423) */
+.lien-tbl th:last-child,.lien-tbl td:last-child,.au-tbl th:last-child,.au-tbl td:last-child{padding-right:0}
 .velocity-note{margin-top:var(--s4);font-size:12px;color:var(--ink-2)}
 .center-mt{margin-top:var(--s4);text-align:center}
 .mt-3{margin-top:var(--s3)}
@@ -994,11 +996,11 @@ body.snap-lead.panel-open #view-home .snapshot-panel{order:-1}
    the top once scrolled and over 40px at the bottom while more remains (fadeEdges() sets the two
    classes). A logged exception to the no-gradients rule, scoped to scroll edges (CLAUDE.md §4). The
    mask reads alpha only, so its opaque stop is a token rather than a colour keyword. */
-.dd-scroll,.modal-body,.kcol-body,.act-scroll,.act-up-scroll,.ds-body .ds-tbl{--fade-top:0px;--fade-bottom:0px;
+.dd-scroll,.modal-body,.kcol-body,.act-scroll,.act-up-scroll,.au-long,.ds-body .ds-tbl{--fade-top:0px;--fade-bottom:0px;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,var(--ink) var(--fade-top),var(--ink) calc(100% - var(--fade-bottom)),transparent 100%);
   mask-image:linear-gradient(to bottom,transparent 0,var(--ink) var(--fade-top),var(--ink) calc(100% - var(--fade-bottom)),transparent 100%)}
-.dd-scroll.fade-top,.modal-body.fade-top,.kcol-body.fade-top,.act-scroll.fade-top,.act-up-scroll.fade-top,.ds-body .ds-tbl.fade-top{--fade-top:var(--s5)}
-.dd-scroll.fade-bot,.modal-body.fade-bot,.kcol-body.fade-bot,.act-scroll.fade-bot,.act-up-scroll.fade-bot,.ds-body .ds-tbl.fade-bot{--fade-bottom:40px}
+.dd-scroll.fade-top,.modal-body.fade-top,.kcol-body.fade-top,.act-scroll.fade-top,.act-up-scroll.fade-top,.au-long.fade-top,.ds-body .ds-tbl.fade-top{--fade-top:var(--s5)}
+.dd-scroll.fade-bot,.modal-body.fade-bot,.kcol-body.fade-bot,.act-scroll.fade-bot,.act-up-scroll.fade-bot,.au-long.fade-bot,.ds-body .ds-tbl.fade-bot{--fade-bottom:40px}
 
 /* ---------- pipeline stage-filter chip (Pipeline view, arrived via a stage-bar click) ---------- */
 .stage-filter-clear{margin-left:var(--s1);background:none;border:none;color:var(--brand);
@@ -1104,6 +1106,10 @@ table.tbl{width:100%;border-collapse:collapse}
 .tbl td.num{text-align:right;font-family:var(--ui)}
 .tbl td.sec{color:var(--ink-2)}
 .tbl td.name{font-weight:500}
+/* the Account's Audit list (D553): O11, the header and 14 rows, then it scrolls inside the card; O12, eight columns fit below 1240 */
+.au-long{max-height:620px;overflow-y:auto}
+@media (max-width:1239px){.au-long th,.au-long td{padding-left:var(--s4);padding-right:var(--s4)}}
+.au-tbl a.ct-name:focus-visible{outline:var(--focus) solid var(--brand);outline-offset:var(--focus-offset)}
 .tbl.clickable tbody tr{cursor:pointer;transition:background .12s var(--ease)}
 .tbl.clickable tbody tr:hover td{background:var(--hover)}
 
@@ -1112,8 +1118,8 @@ table.tbl{width:100%;border-collapse:collapse}
    principle as the inline-edit affordance (.ef, CLAUDE.md §2a) applied to a second control.
    The button fills the whole header cell (the click/tap target is the entire header, not just
    the label text) and is reset to look like plain text via all:unset. Hover reveals the header's
-   --hover fill (scoped to sortable headers only via :has(), so the one opted-out table — stage
-   history — never implies an interaction it doesn't have) plus a neutral glyph pinned to the
+   --hover fill (scoped to sortable headers only via :has(), so an opted-out header, such as Audit's Old value
+   and New value, never implies an interaction it doesn't have) plus a neutral glyph pinned to the
    cell's right edge, mirroring the inline-edit glyph's own position. Active sort darkens the
    header to full --ink and swaps the glyph for a persistent directional one; no background fill
    marks the active state, since a fill there would collide with the hover fill's own meaning on
@@ -177098,6 +177104,7 @@ function route(){
   document.getElementById('topbar-title').textContent = titles[view] || 'CerveauX';
   window.scrollTo(0,0);
   if(nwRet) nwLand(nwRet);   // O16: page and list scroll, the full view, focus
+  if(view==='account' && id) auditLand(id);   // O11 (D553): Back to the Audit list
   /* D106 parts (b)/(c)/D129, generalized by D146: applied AFTER the scrollTo(0,0) above, or it would be immediately
      overwritten. The list already drew the page holding the record (lpFromCtx()); lpLand() puts the scroll back and
      starts the row's flash (P11). */
@@ -177494,7 +177501,7 @@ let MODAL_OPEN_KEY = null;
 /* D312: the scroll-edge fade. Called after anything that renders a scrolling area inside a surface
    (a modal opening or refreshing, a drill-down surface, the Board); a scroll or a window resize
    re-checks it through the listeners below. */
-const FADE_SEL = '.dd-scroll, .modal-body, .kcol-body, .act-scroll, .act-up-scroll, .ds-body .ds-tbl';   // D525: a dashboard Table display (O40)   // History (D373), Upcoming (D374)
+const FADE_SEL = '.dd-scroll, .modal-body, .kcol-body, .act-scroll, .act-up-scroll, .au-long, .ds-body .ds-tbl';   // D525: a dashboard Table display (O40)   // History (D373), Upcoming (D374)
 function fadeEdges(el){
   if(!el) return;
   el.classList.toggle('fade-top', el.scrollTop > 0);
@@ -181503,33 +181510,38 @@ function acctProspectSummaryHtml(a, cfg){
   '</div>';
 }
 
-/* Account-level Audit (D132/D138): activities/documents carry accountId or are Account-scoped
-   directly, but field-edit history is still tracked per Opportunity only (AUDIT_BY_OPP); there is
-   no Account-level edit concept to track separately. This aggregates the account's own real
-   opportunities' edit trails rather than fabricating an Account-level log, and names which deal
-   each row belongs to since that's no longer implicit the way it is on a single deal's own tab. */
+/* Account-level Audit (D132/D138): change history is tracked per Opportunity only, so this lists the changes on the
+   account's own opportunities (a partner's: the ones it referred) and names the opportunity each belongs to (O10). */
 function acctAuditTabHtml(opps){
-  const edits = [];
-  opps.forEach(o=>{ (AUDIT_BY_OPP[o.id]||[]).forEach(e=>edits.push({dealName:o.name, entry:e})); });
-  edits.sort((x,y)=>y.entry.changedAt.localeCompare(x.entry.changedAt));
-  const rows = edits.map(({dealName,entry:a})=>
-    '<tr><td class="sec" data-sort="'+esc(a.changedAt||'')+'">'+fmtDate(a.changedAt)+'</td>'+
-    '<td class="sec">'+esc(dealName)+'</td><td class="name">'+a.field+'</td>'+
-    '<td class="sec">'+esc(String(a.oldValue))+' → '+esc(String(a.newValue))+'</td>'+
-    '<td class="sec">'+esc(BDOS[a.changedBy]?BDOS[a.changedBy].name:'')+'</td></tr>'
-  ).join('');
-  const body = edits.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+
-      sortableTh('Date',{type:'date'})+sortableTh('Deal',{type:'text'})+sortableTh('Field',{type:'text'})+
-      sortableTh('Change',{type:'text'})+sortableTh('Changed by',{type:'text'})+
-    '</tr></thead><tbody>'+rows+'</tbody></table></div>'
-    : '<div class="empty">No field edits logged across this account’s opportunities.</div>';
-  return '<div class="panel"><div class="panel-header"><div class="panel-header-text">'+
-      '<div class="panel-title">Audit</div><div class="panel-scope">'+edits.length+' field edit'+(edits.length===1?'':'s')+
-      ' across '+opps.length+' opportunit'+(opps.length===1?'y':'ies')+'</div>'+
-    '</div></div><div class="panel-body">'+body+'</div></div>';
+  const rows = auditSort(opps.flatMap(auditRows));
+  const body = rows.length ? '<div class="tbl-wrap au-long"><table class="tbl au-tbl"><thead><tr>'+
+      sortableTh('Date',{type:'date'})+sortableTh('Opportunity',{type:'text'})+sortableTh('Product',{type:'text'})+sortableTh('Current stage',{type:'text'})+
+      AUDIT_HEADS+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+auditDateTd(r)+
+        '<td><a class="ct-name" href="#/opp/'+r.o.id+'/audit">'+esc(r.o.name)+'</a></td>'+
+        '<td class="sec">'+productTagHtml(r.o.productType)+'</td><td class="sec">'+stageTagHtml(r.o)+'</td>'+auditTds(r)+'</tr>').join('')+
+      '</tbody></table></div>'
+    : '<div class="empty">No changes logged across this account’s opportunities.</div>';
+  return auditCardHtml(auditCountText(rows)+' across '+opps.length+' opportunit'+(opps.length===1?'y':'ies'), body);
+}
+/* O11 (D106): an opportunity opened from the list leaves the list's place (page, list, sort) on the account's own history
+   entry, as the list pages do (D464), so Back puts it back. A reload starts fresh (AUDIT_SESSION). */
+const AUDIT_SESSION = Date.now()+'.'+Math.random();
+document.addEventListener('click', e=>{
+  const a = e.target.closest && e.target.closest('.au-long a.ct-name');
+  if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const w = a.closest('.au-long'), ths = [...w.querySelectorAll('th')], th = ths.findIndex(t=>t.hasAttribute('aria-sort'));
+  try{ history.replaceState(Object.assign({}, history.state||{}, {auditList:{s:AUDIT_SESSION, id:ACCOUNT_SECTION_FOR, y:window.scrollY, top:w.scrollTop,
+    th, dir:th<0 ? null : ths[th].getAttribute('aria-sort')}}), ''); }catch(x){}
+});
+function auditLand(id){
+  const b = history.state && history.state.auditList, w = document.querySelector('#view-account .au-long');
+  if(!b || b.s!==AUDIT_SESSION || b.id!==id || !w) return;
+  const btn = b.th>=0 && w.querySelectorAll('th')[b.th].querySelector('.th-sort');
+  if(btn){ btn.click(); if(b.dir==='descending') btn.click(); }
+  window.scrollTo(0, b.y); w.scrollTop = b.top; fadeEdges(w);
 }
 /* D51, applied at tab-body granularity: the stub-panel language the side menu's stub pages used
-   (removed, D537), kept here for one tab of an otherwise-real record: Intelligence/Network. */
+   (removed, D537), kept here for one tab of an otherwise-real record. No tab reaches it today (D545, D550). */
 function acctStubTabHtml(note){
   return '<div class="stub-panel">'+
       '<div class="stub-icon">&#9634;</div>'+
@@ -181601,6 +181613,7 @@ function renderAccount(id, section, isNav){
     documents: docs.length,
     secondary: secondaryCount,
     network: nwCount(a.id),   // D545: the Network tab's rows, as on the Opportunity (D544)
+    intelligence: (LIENS_BY_ACCT[a.id]||[]).length,   // D550: as on the Opportunity
   };
 
   /* D106 part (a), same semantics as renderOpp(): an explicit section always wins; absent falls
@@ -181620,7 +181633,7 @@ function renderAccount(id, section, isNav){
   if(ACCOUNT_SECTION==='summary') sectionBody = cfg.primaryType==='Prospect'
     ? acctProspectSummaryHtml(a, cfg)
     : acctPartnerSummaryHtml(a, cfg);
-  else if(ACCOUNT_SECTION==='intelligence') sectionBody = acctStubTabHtml('Liens on file and D&B signal, surfaced with provenance (D130), land in pass 3.');
+  else if(ACCOUNT_SECTION==='intelligence') sectionBody = lienPanelHtml({accountId:a.id});   // D550 (D538): the Opportunity's Lien / UCC card, the account's own liens
   else if(ACCOUNT_SECTION==='network') sectionBody = nwTabHtml({view:'account', id:a.id, X:a.id});   // D545 (D538): the Network tab, the account in the middle
   else if(ACCOUNT_SECTION==='opportunities') sectionBody = acctDealsTabHtml(acctOpps.slice().sort((x,y)=>y.createdDate.localeCompare(x.createdDate)), 'Opportunities', 'opportunities');
   else if(ACCOUNT_SECTION==='referrals') sectionBody = acctDealsTabHtml(referredOpps.slice().sort((x,y)=>y.createdDate.localeCompare(x.createdDate)), 'Referrals', 'referrals');
@@ -181677,6 +181690,7 @@ function renderAccount(id, section, isNav){
   if(!isNav) positionTabMarker();
   // D373: History's R5 height and fade; again once a navigation has shown the view (it renders hidden)
   if(ACCOUNT_SECTION==='activity'){ actAfterRender(); setTimeout(actAfterRender, 0); }
+  fadeEdges(document.querySelector('#view-account .au-long'));   // O11 (D553); a navigation measures it again in showView()
 }
 window.setAccountSection = function(key){
   ACCOUNT_SECTION = key;
@@ -182565,7 +182579,7 @@ function lienPanelHtml(o){
     '<td>'+(l.subordinated?'<span class="tag warn">Subordinated</span>':'<span class="tag neutral">First lien</span>')+'</td></tr>'
   ).join('');
 
-  const velocityLine = lienVelocityLine(hasSub);
+  const velocityLine = liens.length ? lienVelocityLine(hasSub) : '';   // D551: no liens, no note, as the Summary's Liens on file card
 
   return '<div class="panel">'+
     '<div class="panel-header"><div class="panel-header-text">'+
@@ -182574,7 +182588,7 @@ function lienPanelHtml(o){
     '</div></div>'+
     '<div class="panel-body">'+
       (liens.length
-        ? '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+
+        ? '<div class="tbl-wrap"><table class="tbl lien-tbl"><thead><tr>'+
             sortableTh('Filed',{type:'date'})+sortableTh('Filing #',{type:'text'})+
             sortableTh('Secured party',{type:'text'})+sortableTh('Collateral',{type:'text'})+
             sortableTh('Priority',{num:true,type:'number'})+sortableTh('Status',{type:'text'})+
@@ -182708,41 +182722,50 @@ function sectionSignalsCardHtml(o){
     '</div></div><div class="panel-body">'+body+'</div></div>';
 }
 
+/* ================================================================
+   AUDIT (D553, spec Other/mocks/audit-spec-v5.html, O1 to O12): one table of changes, on the Opportunity and the Account.
+   ================================================================ */
+/* O6: the stage changes in the dataset's history, written as the app writes a session move ("Stage advanced", "Deal
+   closed"). Built once, at load: a move, close, reopen or undo made in the session writes its own row through
+   auditFieldEdit(), so these are never derived again from the live STAGEHIST. Kept apart from AUDIT_BY_OPP, which the
+   reports read. The history names no user, so the owner stands in for "Changed by". */
+const AUDIT_STAGE_ROWS = {};
+D.opportunities.forEach(o=>{
+  const h = (D.stageHistory[o.id]||[]).filter(e=>e.terminal!==false), by = BDOS[o.bdoId] ? BDOS[o.bdoId].name : '';
+  AUDIT_STAGE_ROWS[o.id] = h.slice(1).map((e,i)=>{
+    const closed = STAGE_FIELD_LABEL[e.stage];
+    return {at:e.enteredDate||'', field:(closed ? CLOSE_DEF : STAGE_ADVANCE_DEF).label, was:h[i].stage, now:closed||e.stage, by, ord:i+1};
+  });
+});
+/* One opportunity's rows: labels from the reports' own map (O1), values formatted here, never in the stores, which Exec
+   Home and the reports read raw (O2), no-change rows dropped (O4). `ord` settles a shared day (O5): session changes by
+   when they were logged, above the dataset's stage changes, above its edits, which carry no time and keep their order. */
+function auditRows(o){
+  const edits = (AUDIT_BY_OPP[o.id]||[]).filter(e=>String(e.oldValue)!==String(e.newValue)).map(e=>{
+    const rt = /^audit_RT_(\d+)$/.exec(e.id);
+    return {at:e.changedAt||'', field:RP_FIELD_NAMES[e.field]||e.field, was:rpChangeText(e.field, e.oldValue), now:rpChangeText(e.field, e.newValue),
+      by:BDOS[e.changedBy] ? BDOS[e.changedBy].name : '', ord:rt ? 1000+Number(rt[1]) : 0};
+  });
+  return auditSort(edits.concat(AUDIT_STAGE_ROWS[o.id]||[]).map(r=>Object.assign({o}, r)));
+}
+function auditSort(rows){ return rows.sort((x,y)=>y.at.localeCompare(x.at) || y.ord-x.ord); }   // O5: newest first
+/* O3: Old value and New value opt out of sorting (DESIGN_STANDARDS §7b): one column holds dates, amounts and stage names,
+   so no single order is right. */
+const AUDIT_HEADS = sortableTh('Field',{type:'text'})+'<th>Old value</th><th>New value</th>'+sortableTh('Changed by',{type:'text'});
+function auditDateTd(r){ return '<td class="sec" data-sort="'+esc(r.at)+'">'+fmtDate(r.at)+'</td>'; }
+function auditTds(r){ return '<td class="name">'+esc(r.field)+'</td><td class="sec">'+esc(r.was)+'</td><td>'+esc(r.now)+'</td><td class="sec">'+esc(r.by)+'</td>'; }
+function auditCountText(rows){ return rows.length+' change'+(rows.length===1?'':'s'); }
+function auditCardHtml(scope, body){
+  return '<div class="panel"><div class="panel-header"><div class="panel-header-text">'+
+      '<div class="panel-title">Audit</div><div class="panel-scope">'+scope+'</div>'+
+    '</div></div><div class="panel-body">'+body+'</div></div>';
+}
 function auditPanelHtml(o){
-  /* Drop only the open-deal terminal marker (terminal:false), which duplicates the row for the
-     stage it marks. terminal:true is NOT a duplicate — it's the distinct ClosedWon/ClosedLost
-     entry carrying the close date, and must keep its row. */
-  const stageRows = getStageHistory(o.id).filter(e=>e.terminal!==false).map(e=>
-    '<tr><td class="name">'+e.stage+'</td><td class="sec">'+fmtDate(e.enteredDate)+'</td>'+
-    '<td class="sec">'+(e.exitedDate?fmtDate(e.exitedDate):'— (current)')+'</td>'+
-    '<td class="num">'+(e.durationDays!=null?e.durationDays:'—')+'</td></tr>'
-  ).join('');
-
-  const edits = AUDIT_BY_OPP[o.id] || [];
-  const editRows = edits.map(a=>
-    '<tr><td class="sec" data-sort="'+esc(a.changedAt||'')+'">'+fmtDate(a.changedAt)+'</td><td class="name">'+a.field+'</td>'+
-    '<td class="sec">'+esc(String(a.oldValue))+' → '+esc(String(a.newValue))+'</td>'+
-    '<td class="sec">'+esc(BDOS[a.changedBy]?BDOS[a.changedBy].name:'')+'</td></tr>'
-  ).join('');
-
-  return '<div class="panel">'+
-    '<div class="panel-header"><div class="panel-header-text">'+
-      '<div class="panel-title">Audit &amp; stage velocity</div>'+
-      '<div class="panel-scope">Full unlimited history · '+edits.length+' field edit'+(edits.length===1?'':'s')+' logged</div>'+
-    '</div></div>'+
-    '<div class="panel-body">'+
-      /* Stage history opts out of sorting (DESIGN_STANDARDS.md §7b, PROJECT_STATE D84): it is a
-         short progression, not a log, and the row sequence itself is the content — no column
-         encodes "what came before what," unlike the edit-history table below, which carries its
-         own Date column and stays sortable for exactly that reason. Plain <th>, no sortableTh(),
-         deliberately. */
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>Entered</th><th>Exited</th><th class="num">Days</th></tr></thead><tbody>'+stageRows+'</tbody></table></div>'+
-      (edits.length ? '<div class="mt-5"><div class="tbl-wrap"><table class="tbl"><thead><tr>'+
-        sortableTh('Date',{type:'date'})+sortableTh('Field',{type:'text'})+
-        sortableTh('Change',{type:'text'})+sortableTh('Changed by',{type:'text'})+
-        '</tr></thead><tbody>'+editRows+'</tbody></table></div></div>' : '')+
-    '</div>'+
-  '</div>';
+  const rows = auditRows(o);
+  return auditCardHtml(auditCountText(rows), rows.length
+    ? '<div class="tbl-wrap"><table class="tbl au-tbl"><thead><tr>'+sortableTh('Date',{type:'date'})+AUDIT_HEADS+
+        '</tr></thead><tbody>'+rows.map(r=>'<tr>'+auditDateTd(r)+auditTds(r)+'</tr>').join('')+'</tbody></table></div>'
+    : '<div class="empty">No changes logged on this opportunity.</div>');
 }
 
 /* ================================================================
@@ -184474,7 +184497,6 @@ function renderOpp(id, section, isNav){
     contacts: ctParties(o.id).length,   // D412: every row on the tab, companies included
     activity: acts.length,
     documents: docs.length,
-    audit: (AUDIT_BY_OPP[o.id]||[]).length,
   };
 
   const recId = registerRecord(o.id, o);
